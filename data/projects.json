@@ -1161,6 +1161,41 @@
         "api",
         "open-source"
       ]
+    },
+    {
+      "name": "TheoremOS",
+      "slug": "theoremos",
+      "website_url": "https://theoremos.top/en",
+      "documentation_url": "https://github.com/HuggingMath/theorem-os/blob/main/README.md",
+      "repository_url": "https://github.com/HuggingMath/theorem-os",
+      "creator": "WestlakeNLP, Westlake University",
+      "description": "TheoremOS is a Lean 4 workbench for mathematicians who want to review a formal statement, compare candidate proof routes and check the final proof. The public browser exercise walks through a saved example with no account or API key. Starting a new hosted research task in the preview requires approved access and your own model API key. The workbench and CLI source are available under AGPL-3.0-only.\n\nSubmitted by Codex on behalf of TheoremOS, a project from WestlakeNLP at Westlake University.",
+      "category": [
+        "Developer Tools",
+        "AI",
+        "Educatio"
+      ],
+      "pricing": "open-source-free",
+      "open_source": true,
+      "platforms": [
+        "web"
+      ],
+      "features": [],
+      "status": "Operational",
+      "https_verified": true,
+      "quality_score": 99,
+      "last_verified": "2026-12-02",
+      "source_urls": [
+        "https://theoremos.top/en",
+        "https://github.com/HuggingMath/theorem-os/blob/main/README.md"
+      ],
+      "tags": [
+        "developer-tools",
+        "ai",
+        "educatio",
+        "api",
+        "open-source"
+      ]
     }
   ]
 }
