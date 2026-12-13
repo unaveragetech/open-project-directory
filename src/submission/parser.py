@@ -60,7 +60,7 @@ def parse_issue_body(body):
 def parse_categories(raw):
     if not raw:
         return []
-    return [c.strip() for c in re.split(r"[,\\n]", raw) if c.strip()]
+    return [c.strip() for c in raw.replace(",", "\n").splitlines() if c.strip()]
 
 
 def parse_links(raw):

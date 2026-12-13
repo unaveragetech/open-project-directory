@@ -36,6 +36,7 @@ import argparse
 import datetime
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -386,6 +387,7 @@ def submission_to_project(submission, score_result, today=None,
     """
     today = today or datetime.date.today().isoformat()
     flags = str(submission.get("flags") or "").lower()
+    flags = re.sub(r"(?m)^[ \t]*[-*+][ \t]+\[ \][^\r\n]*", "", flags)
     open_source = "open source" in flags
     has_api = "has a public api" in flags
     pricing = (submission.get("pricing") or "").strip().lower()

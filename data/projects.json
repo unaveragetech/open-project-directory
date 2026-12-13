@@ -1237,10 +1237,10 @@
       "creator": "Tingnova Inc.",
       "description": "Parle Fran\u00e7ais is an iPhone and iPad app for beginner French speaking practice. Watch a subtitled exchange, replay individual lines, then record and replay a reply in a guided role-play. The first four First Contact missions and all 35 sound references are free. The rest of the 128-mission A0\u2013A2 course is available with an optional subscription. Free browser practice is available on the official website. Submitted by Codex on behalf of the Parle team.",
       "category": [
-        "Educatio"
+        "Education"
       ],
       "pricing": "freemium",
-      "open_source": true,
+      "open_source": false,
       "platforms": [
         "web"
       ],
@@ -1254,9 +1254,7 @@
         "https://getparle.app/method"
       ],
       "tags": [
-        "educatio",
-        "api",
-        "open-source"
+        "education"
       ]
     }
   ]

@@ -33,4 +33,5 @@ def test_parse_issue_body_ignores_no_response():
 
 def test_parse_categories():
     assert parse_categories("AI, Developer Tools") == ["AI", "Developer Tools"]
+    assert parse_categories("Education, Finance\nCommunity") == ["Education", "Finance", "Community"]
     assert parse_categories("") == []

@@ -423,3 +423,20 @@ def test_submission_workflow_has_write_permissions_and_deploy():
     assert "--phase finalize" in text
     assert "deploy-pages" in text
     assert "published" in text
+
+
+def test_unchecked_submission_flags_are_not_published():
+    submission = {
+        "name": "Test Project",
+        "slug": "test-project",
+        "website": "https://example.com",
+        "creator": "Tester",
+        "description": "An educational utility.",
+        "category": ["Education"],
+        "flags": "- [ ] Open source\n- [x] Has a public API",
+    }
+    project, defaulted = submission_to_project(submission, None)
+    assert project["open_source"] is False
+    assert project["tags"] == ["education", "api"]
+    assert project["pricing"] == "freemium"
+    assert defaulted is True
