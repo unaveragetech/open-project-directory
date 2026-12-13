@@ -120,6 +120,11 @@ jobs:
                   names = [a["name"] for a in json.load(resp).get("artifacts", [])]
               if "github-pages" in names:
                   print("github-pages artifact visible after", attempt * 5, "s")
+                  # REST-visible is not deploy-pages-visible: on 2026-11-26
+                  # the artifact showed in this list, then deploy-pages
+                  # found 0 artifacts 0.4s later. Fixed buffer before
+                  # handing over to deploy-pages.
+                  time.sleep(30)
                   break
               time.sleep(5)
           else:

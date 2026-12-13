@@ -9,8 +9,9 @@ more scored 100/100 but failed to publish on a stale push. A single
 issue-triggered run cannot be relied on to finish a batch.
 
 The sweep (`.github/workflows/sweep.yml`, every 15 minutes) finds every
-open issue that still carries only the `submitted` label and has had no
-activity for 10+ minutes, runs the full pipeline for each one — oldest
+open issue that still carries only the `submitted` label — or
+`submitted`+`passed`, for a run that died after inspection but before
+deploy/finalize — and has had no activity for 10+ minutes, runs the full pipeline for each one — oldest
 first, capped per sweep — commits all catalog additions in one commit,
 and leaves deploy + finalize to the workflow steps, exactly like the
 per-issue workflow. An issue a run is currently setting up, or one just
@@ -26,7 +27,11 @@ from datetime import datetime, timedelta, timezone
 
 from .process_issue import GitHubClient, REPO, run_pipeline
 
-STUCK_LABELS = {"submitted"}
+# `submitted` alone: never touched. `submitted`+`passed`: inspection
+# passed but the run died before deploy/finalize (2026-11-26: #12, #23,
+# #35 stranded this way). Re-running the pipeline closes the latter via
+# the duplicate path if it is already in the catalog, else publishes it.
+STUCK_LABEL_SETS = ({"submitted"}, {"submitted", "passed"})
 # An issue counts as stuck only after this long with no activity, so a
 # run that is still installing Playwright, or an issue just edited to
 # re-trigger its run, is never grabbed mid-flight.
@@ -41,13 +46,14 @@ def _parse_time(value):
 
 
 def is_stuck(issue, now=None):
-    """An open issue the pipeline never touched: only the `submitted`
-    label, and no update for at least STUCK_QUIET."""
+    """An open issue the pipeline never finished: `submitted` alone, or
+    `submitted`+`passed` (died after inspection), and no update for at
+    least STUCK_QUIET."""
     now = now or datetime.now(timezone.utc)
     if issue.get("state") != "open":
         return False
     labels = {label.get("name") for label in issue.get("labels", [])}
-    if labels != STUCK_LABELS:
+    if labels not in STUCK_LABEL_SETS:
         return False
     updated = _parse_time(issue.get("updated_at"))
     if updated is None or now - updated < STUCK_QUIET:

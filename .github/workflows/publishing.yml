@@ -24,6 +24,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 concurrency:
   group: "pages"
   cancel-in-progress: false
@@ -51,5 +52,33 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Wait for Pages artifact
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Same eventual-consistency race as sweep.yml/submission.yml:
+          # deploy-pages can find 0 artifacts right after upload, and
+          # REST-visible is not deploy-pages-visible (2026-11-26), so
+          # poll for the artifact, then wait a fixed 30s buffer.
+          python3 - <<'PY'
+          import json, os, time, urllib.request
+          token = os.environ["GITHUB_TOKEN"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          run_id = os.environ["GITHUB_RUN_ID"]
+          url = f"https://api.github.com/repos/{repo}/actions/runs/{run_id}/artifacts"
+          for attempt in range(24):
+              req = urllib.request.Request(url, headers={
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json"})
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  names = [a["name"] for a in json.load(resp).get("artifacts", [])]
+              if "github-pages" in names:
+                  print("github-pages artifact visible after", attempt * 5, "s")
+                  time.sleep(30)
+                  break
+              time.sleep(5)
+          else:
+              raise SystemExit("github-pages artifact never appeared")
+          PY
       - id: deployment
         uses: actions/deploy-pages@v4
