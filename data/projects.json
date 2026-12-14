@@ -1256,6 +1256,37 @@
       "tags": [
         "education"
       ]
+    },
+    {
+      "name": "Revenue Scout",
+      "slug": "revenue-scout",
+      "website_url": "https://revenuescout.ai",
+      "documentation_url": "https://revenuescout.ai/product",
+      "repository_url": "",
+      "creator": "Akii Technologies, Ltd.",
+      "description": "Revenue Scout helps sales teams discover and prioritize public conversations where people are asking for something their business can offer. It shows the original post in context and helps prepare a reply for human review. The interactive demo uses fictional examples and opens without an account. The live product offers one-time welcome credits and paid search capacity.",
+      "category": [
+        "AI",
+        "Productivity"
+      ],
+      "pricing": "freemium",
+      "open_source": false,
+      "platforms": [
+        "web"
+      ],
+      "features": [],
+      "status": "Operational",
+      "https_verified": true,
+      "quality_score": 99,
+      "last_verified": "2026-12-14",
+      "source_urls": [
+        "https://revenuescout.ai",
+        "https://revenuescout.ai/product"
+      ],
+      "tags": [
+        "ai",
+        "productivity"
+      ]
     }
   ]
 }
