@@ -1377,6 +1377,36 @@
       "tags": [
         "other"
       ]
+    },
+    {
+      "name": "DIYPets",
+      "slug": "diypets",
+      "website_url": "https://shivammahajan.com/diypets",
+      "documentation_url": "https://github.com/smresponsibilities/diypets/blob/v0.4.4/README.md",
+      "repository_url": "https://github.com/smresponsibilities/diypets",
+      "creator": "Shivam Mahajan",
+      "description": "An open-source Rust desktop mascot engine with a sprite creator. Its local MCP server lets compatible coding tools trigger reactions while the desktop app runs. The project website links to the Windows release and setup instructions.",
+      "category": [
+        "Utilities"
+      ],
+      "pricing": "open-source-free",
+      "open_source": true,
+      "platforms": [
+        "web"
+      ],
+      "features": [],
+      "status": "Operational",
+      "https_verified": true,
+      "quality_score": 100,
+      "last_verified": "2026-12-14",
+      "source_urls": [
+        "https://shivammahajan.com/diypets",
+        "https://github.com/smresponsibilities/diypets/blob/v0.4.4/README.md"
+      ],
+      "tags": [
+        "utilities",
+        "open-source"
+      ]
     }
   ]
 }
