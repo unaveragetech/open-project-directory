@@ -1348,6 +1348,35 @@
       "tags": [
         "utilities"
       ]
+    },
+    {
+      "name": "SM\u2019S DEX",
+      "slug": "sms-dex",
+      "website_url": "https://shivammahajan.com",
+      "documentation_url": "https://shivammahajan.com/blog/how-the-sm-dex-roster-works",
+      "repository_url": "",
+      "creator": "Shivam Mahajan",
+      "description": "A Pok\u00e9dex-style software engineering portfolio with interactive demos, project case studies, and a searchable Days of Code journal.",
+      "category": [
+        "Other"
+      ],
+      "pricing": "free",
+      "open_source": false,
+      "platforms": [
+        "web"
+      ],
+      "features": [],
+      "status": "Operational",
+      "https_verified": true,
+      "quality_score": 99,
+      "last_verified": "2026-12-14",
+      "source_urls": [
+        "https://shivammahajan.com",
+        "https://shivammahajan.com/blog/how-the-sm-dex-roster-works"
+      ],
+      "tags": [
+        "other"
+      ]
     }
   ]
 }
