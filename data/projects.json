@@ -1319,6 +1319,35 @@
         "developer-tools",
         "open-source"
       ]
+    },
+    {
+      "name": "Marquorum Commission Calculator",
+      "slug": "marquorum-commission-calculator",
+      "website_url": "https://marquorum.com/commissions-and-payouts",
+      "documentation_url": "https://marquorum.com/commissions-and-payouts",
+      "repository_url": "",
+      "creator": "Marquorum",
+      "description": "A free calculator for creators evaluating a Marquorum affiliate offer. Select an illustrated commission tier and customer plan, then enter the number of successful monthly payments. The calculator shows the commission per payment and the total for that example. The calculator opens without an account, and the same page explains eligibility and payout rules.",
+      "category": [
+        "Utilities"
+      ],
+      "pricing": "free",
+      "open_source": false,
+      "platforms": [
+        "web"
+      ],
+      "features": [],
+      "status": "Operational",
+      "https_verified": true,
+      "quality_score": 99,
+      "last_verified": "2026-12-14",
+      "source_urls": [
+        "https://marquorum.com/commissions-and-payouts",
+        "https://marquorum.com/commissions-and-payouts"
+      ],
+      "tags": [
+        "utilities"
+      ]
     }
   ]
 }
