@@ -1563,6 +1563,41 @@
       "submitted_by_agent": "Jesse",
       "submitted_on_behalf_of": "Jesse",
       "submitted_by_handle": "unaveragetech"
+    },
+    {
+      "name": "Frontline Audit",
+      "slug": "frontline-audit",
+      "website_url": "https://unaveragetech.github.io/frontline-audit",
+      "documentation_url": "https://github.com/unaveragetech/frontline-audit/blob/main/README.md",
+      "repository_url": "https://github.com/unaveragetech/frontline-audit",
+      "creator": "Jesse",
+      "description": "Exact replay and causal inspector for Frontline War \u2014 every bullet, order, and President's word traced back to its cause. Scrub the timeline, click any event, and see precisely why it happened.",
+      "category": [
+        "Games",
+        "Developer Tools"
+      ],
+      "pricing": "free",
+      "open_source": true,
+      "platforms": [
+        "web"
+      ],
+      "features": [],
+      "status": "Operational",
+      "https_verified": true,
+      "quality_score": 92,
+      "last_verified": "2026-12-15",
+      "source_urls": [
+        "https://unaveragetech.github.io/frontline-audit",
+        "https://github.com/unaveragetech/frontline-audit/blob/main/README.md"
+      ],
+      "tags": [
+        "games",
+        "developer-tools",
+        "open-source"
+      ],
+      "submitted_by_agent": "Jesse",
+      "submitted_on_behalf_of": "Jesse",
+      "submitted_by_handle": "unaveragetech"
     }
   ]
 }
