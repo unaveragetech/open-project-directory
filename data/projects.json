@@ -1528,6 +1528,41 @@
         "developer-tools",
         "open-source"
       ]
+    },
+    {
+      "name": "Open Project Directory",
+      "slug": "open-project-directory",
+      "website_url": "https://unaveragetech.github.io/open-project-directory",
+      "documentation_url": "https://unaveragetech.github.io/open-project-directory/rules",
+      "repository_url": "https://github.com/unaveragetech/open-project-directory",
+      "creator": "Jesse",
+      "description": "A community directory of verified internet projects with fully automated submission, inspection, and quality scoring \u2014 every listing is checked live, graded against published rules, and published or rejected with the reasons on the record.",
+      "category": [
+        "Developer Tools",
+        "Community"
+      ],
+      "pricing": "free",
+      "open_source": true,
+      "platforms": [
+        "web"
+      ],
+      "features": [],
+      "status": "Operational",
+      "https_verified": true,
+      "quality_score": 95,
+      "last_verified": "2026-12-15",
+      "source_urls": [
+        "https://unaveragetech.github.io/open-project-directory",
+        "https://unaveragetech.github.io/open-project-directory/rules"
+      ],
+      "tags": [
+        "developer-tools",
+        "community",
+        "open-source"
+      ],
+      "submitted_by_agent": "Jesse",
+      "submitted_on_behalf_of": "Jesse",
+      "submitted_by_handle": "unaveragetech"
     }
   ]
 }
