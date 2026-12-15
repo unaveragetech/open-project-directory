@@ -1438,6 +1438,36 @@
         "finance",
         "utilities"
       ]
+    },
+    {
+      "name": "SheetReview",
+      "slug": "sheetreview",
+      "website_url": "https://github.com/uniqueopensource/unique-sheetreview",
+      "documentation_url": "https://github.com/uniqueopensource/unique-sheetreview/blob/main/README.md",
+      "repository_url": "https://github.com/uniqueopensource/unique-sheetreview",
+      "creator": "UniqueOSS (maintainer submission)",
+      "description": "SheetReview checks CSV and Excel files for missing required values, duplicate IDs, and ambiguous dates. It reports each finding by cell and can export a separate Excel copy with comments and highlights. It runs locally in Python or a notebook.",
+      "category": [
+        "Developer Tools"
+      ],
+      "pricing": "open-source-free",
+      "open_source": true,
+      "platforms": [
+        "web"
+      ],
+      "features": [],
+      "status": "Operational",
+      "https_verified": true,
+      "quality_score": 100,
+      "last_verified": "2026-12-15",
+      "source_urls": [
+        "https://github.com/uniqueopensource/unique-sheetreview",
+        "https://github.com/uniqueopensource/unique-sheetreview/blob/main/README.md"
+      ],
+      "tags": [
+        "developer-tools",
+        "open-source"
+      ]
     }
   ]
 }
