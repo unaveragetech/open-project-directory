@@ -130,11 +130,20 @@ def test_placeholder_and_repeated_description_rejected():
 # --- agent/AI disclosure ----------------------------------------------------
 
 def test_submitted_by_required():
-    data = _valid()
+    # New-template submission (star field present) without submitted_by.
+    data = _valid(star_confirmed="- [x] I have starred the repo.")
     del data["submitted_by"]
     ok, errors = validate_submission(data)
     assert not ok
     assert any("submitted_by" in e for e in errors)
+
+
+def test_legacy_submission_grandfathered():
+    # Old template: neither submitted_by nor star_confirmed present.
+    data = _valid()
+    del data["submitted_by"]
+    ok, errors = validate_submission(data)
+    assert ok, errors
 
 
 def test_agent_submission_with_full_disclosure_passes():

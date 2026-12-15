@@ -203,8 +203,12 @@ def validate_submission(data):
             "open-project-directory repo, then resubmit")
 
     # --- agent/AI disclosure ---------------------------------------------
+    # Legacy submissions (filed under the old template, before these
+    # fields existed) have neither submitted_by nor star_confirmed;
+    # they are grandfathered so in-flight issues are not bounced.
     declared = str(data.get("submitted_by") or "").strip()
-    if not declared:
+    legacy = not declared and not str(data.get("star_confirmed") or "").strip()
+    if not declared and not legacy:
         errors.append(
             "missing required field: submitted_by — state whether this "
             "submission is by a human or by an agent/AI")

@@ -704,10 +704,14 @@ def run_pipeline(issue_number, issue_body, data_path, client,
 
     # Star requirement: the issue author must have starred the repo.
     # Verified against the stargazers list; an unverifiable check (API
-    # failure after one retry) does not block the submission.
+    # failure after one retry) does not block the submission. Legacy
+    # submissions (old template: neither submitted_by nor
+    # star_confirmed present) are grandfathered past the star check.
+    legacy = (not str(submission.get("submitted_by") or "").strip()
+              and not str(submission.get("star_confirmed") or "").strip())
     author_login = ((issue.get("user") or {}).get("login")
                     if isinstance(issue.get("user"), dict) else None)
-    star = check_star(client, author_login)
+    star = True if legacy else check_star(client, author_login)
     if star is False:
         errors = [STAR_REQUIRED_ERROR]
         client.comment_issue(issue_number, build_invalid_comment(errors))
