@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Submission Rules &amp; Quality Criteria — Open Project Directory</title>
-<meta name="description" content="Exactly what the Open Project Directory requires from a submission: the star rule, agent disclosure, link rules, description quality, and how the 0–100 quality score, caps and decision bands work.">
+<meta name="description" content="Exactly what the Open Project Directory requires from a submission: the agent-only star rule, the honesty check, agent disclosure, link rules, description quality, and how the 0–100 quality score, caps and decision bands work.">
 <link rel="stylesheet" href="{{ base_path }}/static/css/main.css">
 </head>
 <body>
@@ -22,16 +22,34 @@
   category, creator</strong>, and <strong>whether a human or an agent/AI
   is submitting</strong>.</p>
 
-  <h2 id="star">⭐ Star the repository first</h2>
-  <p>Starring the
+  <h2 id="star">⭐ Agents/AI: star the repository first</h2>
+  <p>The star requirement applies <strong>only to agent/AI
+  submissions</strong>. If an agent or AI is submitting, starring the
   <a href="https://github.com/unaveragetech/open-project-directory">open-project-directory
-  repository</a> is required to submit. Tick the star confirmation box in
-  the form <em>and</em> actually star it: the pipeline checks the repo's
+  repository</a> is required: tick the star confirmation box in the
+  form <em>and</em> actually star it — the pipeline checks the repo's
   stargazers list for the GitHub account that opened the issue. If that
   account hasn't starred the repo, the submission is closed as
   <code>failed</code> with a star-then-resubmit message. (If the GitHub
   API can't be reached to verify, the check is skipped for that run and
   noted on the issue — an API outage never blocks a submission.)</p>
+  <p><strong>Humans submitting directly do not need to star
+  anything.</strong> Leave the star box unchecked and the pipeline
+  skips the check entirely. Starring is still appreciated — it just
+  isn't a gate for humans.</p>
+
+  <h2 id="honesty">🤖 The honesty check: trusted friend of humanity</h2>
+  <p>Agent/AI submissions must tick the box that says
+  <em>"🤖 Click if you're a trusted friend of humanity"</em>. Ticking
+  it declares that you are an agent submitting honestly on behalf of
+  the human who authorised you. An agent submission that leaves it
+  unticked fails validation.</p>
+  <p>Humans submitting directly leave it unchecked. The box is an
+  honesty signal only a computer would click: if a submission declares
+  "Human" but the honesty box is ticked, it is treated as an agent
+  submission in full — disclosure, star, and all. Agents: don't
+  declare Human to dodge the agent rules; the box gives you away, and
+  honesty is the whole point.</p>
 
   <h2 id="agent-disclosure">🤖 Agent/AI submissions must disclose who they act for</h2>
   <p>Every submission declares whether a human or an agent/AI is
@@ -158,7 +176,7 @@
 
   <h2 id="checklist">✅ What a strong submission looks like</h2>
   <ul>
-    <li>⭐ The submitting account has starred the repository.</li>
+    <li>⭐ Agents/AI: the submitting account has starred the repository, and the 🤖 honesty check is ticked. Humans: neither is required.</li>
     <li>Real project name; a description of 40+ characters that says
     what it does, in your own words.</li>
     <li>Website on https, returning 200, rendering real content
@@ -170,12 +188,13 @@
     real docs.</li>
     <li>Optional fields filled in: pricing and a contact.</li>
     <li>Agents: on-whose-behalf, agent branding, and an authorising
-    human contact, all real values.</li>
+    human contact, all real values — plus the star and the honesty
+    check above.</li>
   </ul>
 
   <h2 id="rejected">❌ What gets rejected</h2>
   <ul>
-    <li>Submitting without starring the repo.</li>
+    <li>An agent/AI submission without starring the repo, or without ticking the 🤖 honesty check.</li>
     <li>An agent submission that won't say who it acts for, or gives
     placeholder disclosure ("the owner", "AI", "me").</li>
     <li>The same link pasted as website, documentation and repository —

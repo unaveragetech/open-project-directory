@@ -36,7 +36,10 @@ def _agent(**overrides):
     data = _valid(submitted_by="Agent / AI",
                   agent_on_behalf_of="Widget Forge Ltd",
                   agent_name="ForgeBot",
-                  agent_human_contact="Jane Doe jane@widgetforge.dev")
+                  agent_human_contact="Jane Doe jane@widgetforge.dev",
+                  star_confirmed="- [x] I have starred the repo.",
+                  trusted_friend="- [x] \U0001f916 Click if you're a "
+                                 "trusted friend of humanity")
     data.update(overrides)
     return data
 
@@ -206,7 +209,25 @@ def test_human_submission_has_no_agent_fields():
     assert "submitted_by_agent" not in project
 
 
-# --- star requirement --------------------------------------------------------
+AGENT_BODY = BODY.replace("### Submitted by\nHuman", """### Submitted by
+Agent / AI
+
+### On whose behalf (agent submissions)
+Widget Forge Ltd
+
+### Agent name / branding (agent submissions)
+ForgeBot
+
+### Human contact who authorised this submission (agent submissions)
+Jane Doe @janedoe
+
+### Star the directory repo (required for agent/AI submissions)
+- [x] I have starred the open-project-directory repository.
+
+### Trusted friend of humanity (agent/AI honesty check)
+- [x] \U0001f916 Click if you're a trusted friend of humanity""")
+
+# --- star requirement (agent/AI submissions only) ---------------------------
 
 class StarClient(FakeClient):
     """FakeClient with an author login and a stargazer set."""
@@ -233,7 +254,7 @@ class StarClient(FakeClient):
 
 def test_unstarred_submitter_is_rejected_with_star_reason(tmp_path):
     client = StarClient(starred=False)
-    outcome = run_pipeline(1, BODY, _catalog(tmp_path, []), client,
+    outcome = run_pipeline(1, AGENT_BODY, _catalog(tmp_path, []), client,
                            inspect_fn=_fake_inspect("perfect"))
     assert outcome["outcome"] == "invalid"
     assert any("star required" in e for e in outcome["errors"])
@@ -243,14 +264,14 @@ def test_unstarred_submitter_is_rejected_with_star_reason(tmp_path):
 
 def test_starred_submitter_proceeds(tmp_path):
     client = StarClient(starred=True)
-    outcome = run_pipeline(1, BODY, _catalog(tmp_path, []), client,
+    outcome = run_pipeline(1, AGENT_BODY, _catalog(tmp_path, []), client,
                            inspect_fn=_fake_inspect("perfect"))
     assert outcome["outcome"] == "publish"
 
 
 def test_star_api_failure_retries_once_and_does_not_block(tmp_path):
     client = StarClient(star_error=RuntimeError("API down"))
-    outcome = run_pipeline(1, BODY, _catalog(tmp_path, []), client,
+    outcome = run_pipeline(1, AGENT_BODY, _catalog(tmp_path, []), client,
                            inspect_fn=_fake_inspect("perfect"))
     assert outcome["outcome"] == "publish"
     assert client.star_calls == 2  # initial attempt + one retry
@@ -283,14 +304,56 @@ def test_github_client_has_starred_paginates():
     assert client.has_starred("nobody") is False
 
 
-def test_unchecked_star_checkbox_rejected():
+def test_unchecked_star_checkbox_rejected_for_agents_only():
+    # Humans never need to star: unchecked or absent both pass.
     ok, errors = validate_submission(_valid(
+        star_confirmed="- [ ] I have starred the repo.",
+        trusted_friend="- [ ] Click if you're a trusted friend"))
+    assert ok, errors
+    ok, errors = validate_submission(_valid())
+    assert ok, errors
+    # Agents must tick it (and actually star).
+    ok, errors = validate_submission(_agent(
         star_confirmed="- [ ] I have starred the repo."))
     assert not ok
     assert any("star confirmation is unchecked" in e for e in errors)
+    ok, errors = validate_submission(_agent(star_confirmed=""))
+    assert not ok
+    assert any("star confirmation is unchecked" in e for e in errors)
+
+
+def test_agent_without_honesty_check_fails():
+    ok, errors = validate_submission(_agent(
+        trusted_friend="- [ ] Click if you're a trusted friend"))
+    assert not ok
+    assert any("honesty check" in e for e in errors)
+    ok, errors = validate_submission(_agent(trusted_friend=""))
+    assert not ok
+    assert any("honesty check" in e for e in errors)
+
+
+def test_human_declared_with_honesty_box_is_agent_in_full():
+    # Ticking the honesty box declares an agent, whatever submitted_by
+    # says: disclosure + star rules apply in full.
     ok, errors = validate_submission(_valid(
-        star_confirmed="- [x] I have starred the repo."))
+        trusted_friend="- [x] Click if you're a trusted friend of "
+                       "humanity"))
+    assert not ok
+    assert any("on whose behalf" in e for e in errors)
+    assert any("star confirmation is unchecked" in e for e in errors)
+    # With disclosure + star supplied, the same submission passes.
+    ok, errors = validate_submission(_agent(submitted_by="Human"))
     assert ok, errors
+
+
+def test_human_pipeline_skips_star_api_entirely(tmp_path):
+    # Unstarred human: publishes, star API never called, no note.
+    client = StarClient(starred=False)
+    outcome = run_pipeline(1, BODY, _catalog(tmp_path, []), client,
+                           inspect_fn=_fake_inspect("perfect"))
+    assert outcome["outcome"] == "publish"
+    assert client.star_calls == 0
+    assert not any("star check" in c for c in client.comments)
 
 
 # --- template / parser wiring ------------------------------------------------
@@ -303,12 +366,19 @@ def test_issue_template_has_star_and_agent_fields():
     fields = {item.get("id"): item for item in template["body"]
               if item.get("id")}
     for field in ("submitted_by", "agent_on_behalf_of", "agent_name",
-                  "agent_human_contact", "star_confirmed"):
+                  "agent_human_contact", "star_confirmed",
+                  "trusted_friend"):
         assert field in fields, field
     assert fields["submitted_by"]["validations"]["required"] is True
+    # Star + honesty are optional in the form (humans skip both) and
+    # enforced by the pipeline for agent submissions only.
     star_option = fields["star_confirmed"]["attributes"]["options"][0]
-    assert star_option["required"] is True
+    assert star_option.get("required") is not True
     assert "starred" in star_option["label"]
+    assert "agent" in fields["star_confirmed"]["attributes"]["label"].lower()
+    friend_option = fields["trusted_friend"]["attributes"]["options"][0]
+    assert friend_option.get("required") is not True
+    assert "trusted friend of humanity" in friend_option["label"]
 
 
 def test_parser_maps_agent_and_star_fields():
@@ -325,8 +395,11 @@ ForgeBot
 ### Human contact who authorised this submission (agent submissions)
 Jane Doe @janedoe
 
-### Star the directory repo
+### Star the directory repo (required for agent/AI submissions)
 - [x] I have starred the open-project-directory repository.
+
+### Trusted friend of humanity (agent/AI honesty check)
+- [x] \U0001f916 Click if you're a trusted friend of humanity
 """
     data = parse_issue_body(body)
     assert data["submitted_by"] == "Agent / AI"
@@ -334,3 +407,8 @@ Jane Doe @janedoe
     assert data["agent_name"] == "ForgeBot"
     assert data["agent_human_contact"] == "Jane Doe @janedoe"
     assert "[x]" in data["star_confirmed"]
+    assert "[x]" in data["trusted_friend"]
+    # The pre-rename star heading still parses (issues filed earlier).
+    legacy = parse_issue_body(
+        "### Star the directory repo\n- [x] I have starred it.\n")
+    assert "[x]" in legacy["star_confirmed"]

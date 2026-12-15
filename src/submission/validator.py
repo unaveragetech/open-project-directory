@@ -123,8 +123,24 @@ def _description_problem(description):
     return None
 
 
+def checkbox_checked(value):
+    """True when a form checkbox value renders as ticked ("- [x] …")."""
+    return bool(re.search(r"\[[xX]\]", str(value or "")))
+
+
+def honesty_declared(data):
+    """True when the 'trusted friend of humanity' honesty box is ticked.
+
+    Only an agent/AI would tick it, so a ticked box is itself an
+    agent declaration — whatever the submitted_by field says.
+    """
+    return checkbox_checked((data or {}).get("trusted_friend"))
+
+
 def is_agent_submission(data):
-    """True when the submission declares an agent/AI submitter."""
+    """True when the submission is by (or declares itself) an agent/AI."""
+    if honesty_declared(data):
+        return True
     declared = str(data.get("submitted_by") or "").strip().lower()
     if declared:
         return "agent" in declared or declared == "ai" or " ai" in declared
@@ -194,25 +210,37 @@ def validate_submission(data):
     if pricing and pricing not in ("free", "freemium", "paid", "open-source-free"):
         errors.append(f"unknown pricing value: {pricing}")
 
-    # --- star confirmation checkbox (the pipeline also verifies the
-    # star itself via the GitHub API; this catches an unchecked box) ---
-    star = str(data.get("star_confirmed") or "")
-    if star and not re.search(r"\[[xX]\]", star):
-        errors.append(
-            "star confirmation is unchecked — star the "
-            "open-project-directory repo, then resubmit")
+    # --- agent-only gates: star + honesty check ---------------------------
+    # The star requirement applies ONLY to agent/AI submissions; humans
+    # submitting directly never need to star. Agents must also tick the
+    # "trusted friend of humanity" honesty box. Legacy submissions
+    # (filed under the old template, before these fields existed) have
+    # none of submitted_by / star_confirmed / trusted_friend; they are
+    # grandfathered so in-flight issues are not bounced.
+    declared = str(data.get("submitted_by") or "").strip()
+    legacy = (not declared
+              and not str(data.get("star_confirmed") or "").strip()
+              and not str(data.get("trusted_friend") or "").strip())
+    agent = is_agent_submission(data)
+    if agent and not legacy:
+        if not checkbox_checked(data.get("star_confirmed")):
+            errors.append(
+                "star confirmation is unchecked \u2014 agent/AI submissions "
+                "must star the open-project-directory repo, then "
+                "resubmit (humans submitting directly may skip this)")
+        if not honesty_declared(data):
+            errors.append(
+                "honesty check not declared \u2014 agent/AI submissions must "
+                "tick \"Click if you're a trusted friend of humanity\", "
+                "declaring the agent submits honestly on behalf of the "
+                "human who authorised it")
 
     # --- agent/AI disclosure ---------------------------------------------
-    # Legacy submissions (filed under the old template, before these
-    # fields existed) have neither submitted_by nor star_confirmed;
-    # they are grandfathered so in-flight issues are not bounced.
-    declared = str(data.get("submitted_by") or "").strip()
-    legacy = not declared and not str(data.get("star_confirmed") or "").strip()
     if not declared and not legacy:
         errors.append(
             "missing required field: submitted_by — state whether this "
             "submission is by a human or by an agent/AI")
-    if is_agent_submission(data):
+    if agent:
         if _is_placeholder_value(data.get("agent_on_behalf_of")):
             errors.append(
                 "agent submission must state on whose behalf it is "

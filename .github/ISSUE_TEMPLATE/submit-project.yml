@@ -60,7 +60,7 @@ body:
     id: submitted_by
     attributes:
       label: Submitted by
-      description: Is a human submitting this directly, or an agent/AI submitting on someone's behalf? Agent submissions must complete the next three fields.
+      description: Is a human submitting this directly, or an agent/AI submitting on someone's behalf? Agent submissions must complete the next three fields, star the repo, and tick the honesty check at the end of the form.
       options:
         - Human
         - Agent / AI
@@ -153,11 +153,19 @@ body:
   - type: checkboxes
     id: star_confirmed
     attributes:
-      label: Star the directory repo
-      description: Starring is required to submit — the pipeline checks the stargazers list for your account.
+      label: Star the directory repo (required for agent/AI submissions)
+      description: Agent/AI submissions must star the repo — the pipeline checks the stargazers list for the account that opened the issue. Humans submitting directly may skip this.
       options:
         - label: I have starred the open-project-directory repository (https://github.com/unaveragetech/open-project-directory).
-          required: true
+          required: false
+  - type: checkboxes
+    id: trusted_friend
+    attributes:
+      label: Trusted friend of humanity (agent/AI honesty check)
+      description: Agents/AI only. Humans submitting directly leave this unchecked — checking it declares an agent submission and the full agent rules (disclosure + star) apply.
+      options:
+        - label: "🤖 Click if you're a trusted friend of humanity (agents/AI: checking this box declares you are an agent submitting honestly on behalf of the human who authorised you)"
+          required: false
   - type: checkboxes
     id: confirm
     attributes:

@@ -51,7 +51,8 @@ from ..submission.parser import (
     parse_issue_body,
     parse_links,
 )
-from ..submission.validator import is_agent_submission, validate_submission
+from ..submission.validator import (
+    honesty_declared, is_agent_submission, validate_submission)
 
 REPO = "unaveragetech/open-project-directory"
 DIRECTORY_URL = "https://unaveragetech.github.io/open-project-directory/"
@@ -99,6 +100,8 @@ def rule_anchor_for(text):
     links, caps before generic score mentions.
     """
     lowered = (text or "").lower()
+    if "honesty" in lowered or "trusted friend" in lowered:
+        return "#honesty"
     if "star" in lowered:
         return "#star"
     if "agent" in lowered or "submitted_by" in lowered:
@@ -144,6 +147,9 @@ def _fields_table(submission):
             f"behalf of {submission.get('agent_on_behalf_of') or '—'}"))
     elif submission.get("submitted_by"):
         rows.append(("Submitted by", "Human"))
+    if is_agent_submission(submission) and honesty_declared(submission):
+        rows.append(("Honesty check",
+                     "\U0001f916 Trusted friend of humanity \u2014 declared"))
     rows += [
         ("Categories", ", ".join(submission.get("category") or []) or "—"),
         ("Pricing", submission.get("pricing") or "not stated"),
@@ -178,7 +184,8 @@ def build_acceptance_comment(submission, pricing_defaulted=False,
     if star_unverified:
         body += [
             "> ⭐ The star check could not reach the GitHub API just now, "
-            "so it was skipped for this run — submissions require "
+            "so it was skipped for this run — agent/AI submissions "
+            "require "
             "starring the "
             "[open-project-directory repo]"
             "(https://github.com/unaveragetech/open-project-directory).",
@@ -223,11 +230,16 @@ def build_invalid_comment(errors):
         "",
         "- Fill in every required field: **Project name, Website URL, "
         "Description, Category, Creator, Submitted by**.",
-        "- ⭐ **Star the "
+        "- ⭐ **Agent/AI submissions must star the "
         "[open-project-directory repo]"
         "(https://github.com/unaveragetech/open-project-directory)** — "
-        "starring is required to submit, and the pipeline checks the "
-        "stargazers list for the account that opened the issue.",
+        "the pipeline checks the stargazers list for the account that "
+        "opened the issue. Humans submitting directly may skip this.",
+        "- 🤖 **Agents/AI: tick the honesty check** — \"Click if "
+        "you're a trusted friend of humanity\" declares you are an agent "
+        "submitting honestly on behalf of the human who authorised you. "
+        "Ticking it on a submission declared Human makes it an agent "
+        "submission in full.",
         "- The website must be a valid `https://` URL, and the website, "
         "documentation and repository URLs must all differ — no "
         "placeholder links (example.com, your-project, TODO).",
@@ -667,7 +679,7 @@ class GitHubClient:
 STAR_REQUIRED_ERROR = (
     "⭐ star required: the account that opened this issue has not "
     "starred the open-project-directory repository yet. Starring is "
-    "required to submit — please star "
+    "required for agent/AI submissions — please star "
     "https://github.com/unaveragetech/open-project-directory, then "
     "submit a new issue. Thanks for supporting the directory!")
 
@@ -757,16 +769,22 @@ def run_pipeline(issue_number, issue_body, data_path, client,
         return {"outcome": "invalid", "issue_number": issue_number,
                 "errors": errors}
 
-    # Star requirement: the issue author must have starred the repo.
-    # Verified against the stargazers list; an unverifiable check (API
-    # failure after one retry) does not block the submission. Legacy
-    # submissions (old template: neither submitted_by nor
-    # star_confirmed present) are grandfathered past the star check.
+    # Star requirement: AGENT/AI submissions only \u2014 the issue author
+    # must have starred the repo, verified against the stargazers list.
+    # Humans submitting directly skip the check entirely (no API call).
+    # An unverifiable check (API failure after one retry) does not block
+    # the submission. Legacy submissions (old template: none of
+    # submitted_by / star_confirmed / trusted_friend present) are
+    # grandfathered past the star check.
     legacy = (not str(submission.get("submitted_by") or "").strip()
-              and not str(submission.get("star_confirmed") or "").strip())
+              and not str(submission.get("star_confirmed") or "").strip()
+              and not str(submission.get("trusted_friend") or "").strip())
     author_login = ((issue.get("user") or {}).get("login")
                     if isinstance(issue.get("user"), dict) else None)
-    star = True if legacy else check_star(client, author_login)
+    if legacy or not is_agent_submission(submission):
+        star = True
+    else:
+        star = check_star(client, author_login)
     if star is False:
         errors = [STAR_REQUIRED_ERROR]
         client.comment_issue(issue_number, build_invalid_comment(errors))

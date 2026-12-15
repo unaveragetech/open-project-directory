@@ -11,7 +11,8 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 
 RULES_URL = "https://unaveragetech.github.io/open-project-directory/rules/"
-ANCHORS = ("star", "agent-disclosure", "links", "description",
+ANCHORS = ("star", "honesty", "agent-disclosure", "links",
+           "description",
            "scoring", "caps", "hard-fails", "checklist", "rejected")
 
 
@@ -34,6 +35,8 @@ def test_rules_page_generated_with_anchors_and_criteria():
             assert f'id="{anchor}"' in rules, anchor
         # The actual enforced rules are stated.
         assert "stargazers" in rules
+        assert "only to agent" in rules
+        assert "trusted friend of humanity" in rules.lower()
         assert "whose behalf" in rules.lower()
         assert "never stored" in rules and "never published" in rules
         assert "differ" in rules and "placeholder" in rules.lower()
@@ -55,6 +58,10 @@ def test_rule_anchor_mapping():
         "starred the repository") == "#star"
     assert rule_anchor_for(
         "star confirmation is unchecked — star the repo") == "#star"
+    assert rule_anchor_for(
+        "honesty check not declared — agent/AI submissions must tick "
+        "\"Click if you're a trusted friend of humanity\""
+    ) == "#honesty"
     assert rule_anchor_for(
         "agent submission must state on whose behalf it is submitted"
     ) == "#agent-disclosure"

@@ -38,6 +38,11 @@ FIELD_MAP = {
     "human contact who authorised this submission (agent submissions)":
         "agent_human_contact",
     "star the directory repo": "star_confirmed",
+    "star the directory repo (required for agent/ai submissions)":
+        "star_confirmed",
+    "trusted friend of humanity (agent/ai honesty check)":
+        "trusted_friend",
+    "trusted friend of humanity": "trusted_friend",
 }
 
 HEADING_RE = re.compile(r"^###\s+(.+?)\s*$", re.MULTILINE)
