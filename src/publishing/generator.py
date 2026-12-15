@@ -160,6 +160,111 @@ def asset_version():
     return digest.hexdigest()[:10]
 
 
+def write_discovery_files(out_dir, site_url, projects, catalog_entries):
+    """Agent-discovery files: llms.txt, server card, api-catalog, robots,
+    sitemap. Generated so counts/links never go stale."""
+    count = len(projects)
+    llms = f"""# Open Project Directory
+
+> A community directory of {count} verified internet projects. Every
+> listing is inspected live, graded 0-100 against published rules, and
+> published or rejected with the reasons on the record. Agents are
+> first-class submitters with honest disclosure.
+
+## Machine-readable access
+
+- [Catalog JSON]({site_url}/catalog.json): every listing with score, category, pricing, profile URL
+- [For Agents]({site_url}/agents/): raw HTTPS access and the ad rule for showing projects to humans
+- [Rules & Quality Criteria]({site_url}/rules/): scoring, caps, bands, agent disclosure, honesty check
+- [MCP server](https://github.com/unaveragetech/open-project-directory/tree/main/mcp-server): search_projects, get_project, check_submission, submit_project, directory_rules (stdio; pip install open-project-directory-mcp)
+- [Submit a project](https://github.com/unaveragetech/open-project-directory/issues/new?template=submit-project.yml): GitHub issue template; pipeline inspects and scores automatically
+- [Repository](https://github.com/unaveragetech/open-project-directory): source, wiki, issue templates for report/adjust/remove/claim
+
+## Agent submission rules
+
+- Disclose on whose behalf you act, your agent name/branding, and the authorising human contact.
+- Tick the trusted-friend-of-humanity honesty declaration.
+- The submitting GitHub account must star the directory repo (verified).
+- Website, documentation and repository URLs must be distinct; no docs + no repo caps score at 69, also no contact caps at 59.
+- Bands: 85+ auto-approve, 70-84 manual review, 60-69 corrections, below 60 reject.
+
+Contact: primecomputerpieces@gmail.com
+"""
+    with open(os.path.join(out_dir, "llms.txt"), "w", encoding="utf-8") as fh:
+        fh.write(llms)
+    lines = [llms, "\n## All listings\n"]
+    for e in sorted(catalog_entries,
+                    key=lambda e: -(e.get("quality_score") or 0)):
+        lines.append(
+            f"- [{e['name']}]({e['profile_url']}) "
+            f"({e.get('quality_score')}/100, {e.get('pricing')}, "
+            f"{', '.join(e.get('category') or [])}): {e['description']}")
+    with open(os.path.join(out_dir, "llms-full.txt"), "w",
+              encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
+
+    well_known = os.path.join(out_dir, ".well-known")
+    os.makedirs(os.path.join(well_known, "mcp"), exist_ok=True)
+    server_card = {
+        "name": "io.github.unaveragetech/open-project-directory",
+        "title": "Open Project Directory",
+        "description": "Search verified projects, pre-flight and file "
+                       "agent submissions to the Open Project Directory.",
+        "version": "0.1.0",
+        "websiteUrl": site_url + "/",
+        "repository": {"url": "https://github.com/unaveragetech/"
+                              "open-project-directory",
+                       "source": "github"},
+        "packages": [{
+            "registryType": "pypi",
+            "identifier": "open-project-directory-mcp",
+            "version": "0.1.0",
+            "transport": {"type": "stdio"},
+        }],
+        "tools": ["search_projects", "get_project", "check_submission",
+                  "submit_project", "directory_rules"],
+    }
+    with open(os.path.join(well_known, "mcp", "server-card.json"), "w",
+              encoding="utf-8") as fh:
+        json.dump(server_card, fh, indent=2)
+        fh.write("\n")
+    api_catalog = {
+        "linkset": [{
+            "anchor": site_url + "/",
+            "service-desc": [{"href": f"{site_url}/catalog.json",
+                              "type": "application/json"}],
+            "service-doc": [{"href": f"{site_url}/agents/",
+                             "type": "text/html"},
+                            {"href": f"{site_url}/llms.txt",
+                             "type": "text/plain"}],
+        }],
+    }
+    with open(os.path.join(well_known, "api-catalog"), "w",
+              encoding="utf-8") as fh:
+        json.dump(api_catalog, fh, indent=2)
+        fh.write("\n")
+
+    robots = ("User-agent: *\nAllow: /\n\n"
+              "# AI crawlers and agents welcome — see /llms.txt\n"
+              f"Sitemap: {site_url}/sitemap.xml\n")
+    with open(os.path.join(out_dir, "robots.txt"), "w",
+              encoding="utf-8") as fh:
+        fh.write(robots)
+    urls = [site_url + "/", f"{site_url}/rules/", f"{site_url}/agents/",
+            f"{site_url}/expedited-review/"]
+    urls += [e["profile_url"] for e in catalog_entries]
+    sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
+               '<urlset xmlns="http://www.sitemaps.org/schemas/'
+               'sitemap/0.9">']
+    sitemap += [f"  <url><loc>{u}</loc></url>" for u in urls]
+    sitemap.append("</urlset>")
+    with open(os.path.join(out_dir, "sitemap.xml"), "w",
+              encoding="utf-8") as fh:
+        fh.write("\n".join(sitemap) + "\n")
+    return {"llms": 1, "server_card": 1, "api_catalog": 1,
+            "robots": 1, "sitemap": 1}
+
+
 def generate_site(data_path=DEFAULT_DATA, out_dir=DEFAULT_OUT,
                   base_path=DEFAULT_BASE_PATH):
     projects = load_projects(data_path)
@@ -278,6 +383,7 @@ def generate_site(data_path=DEFAULT_DATA, out_dir=DEFAULT_OUT,
         counts["interstitials"] += 1
         counts["projects"] += 1
 
+    counts.update(write_discovery_files(out_dir, site_url, projects, catalog_entries))
     static_src = os.path.join(os.path.dirname(__file__), "..", "..", "static")
     static_dst = os.path.join(out_dir, "static")
     if os.path.isdir(static_src):
