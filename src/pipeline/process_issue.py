@@ -87,6 +87,46 @@ def band_text(decision):
     return DECISION_BANDS.get(decision, decision)
 
 
+RULES_URL = DIRECTORY_URL + "rules/"
+
+
+def rule_anchor_for(text):
+    """Map a validation error / denial reason to its rules-page anchor.
+
+    Returns an anchor like "#star", or None when no specific rule is
+    identifiable (the comment still links the rules page as a whole).
+    Order matters: description placeholders before generic placeholder
+    links, caps before generic score mentions.
+    """
+    lowered = (text or "").lower()
+    if "star" in lowered:
+        return "#star"
+    if "agent" in lowered or "submitted_by" in lowered:
+        return "#agent-disclosure"
+    if "description" in lowered or "generic placeholder" in lowered:
+        return "#description"
+    if "capped at" in lowered or "optional submission fields" in lowered:
+        return "#caps"
+    if "hard fail" in lowered:
+        return "#hard-fails"
+    if ("url" in lowered or "placeholder" in lowered
+            or "https" in lowered or "dns" in lowered
+            or "http " in lowered):
+        return "#links"
+    if "score" in lowered or "documentation" in lowered \
+            or "renders real content" in lowered:
+        return "#scoring"
+    return None
+
+
+def _with_rule_link(text):
+    """Append a deep link to the specific rule an error/reason broke."""
+    anchor = rule_anchor_for(text)
+    if anchor:
+        return f"{text} (rule: [{RULES_URL}{anchor}]({RULES_URL}{anchor}))"
+    return text
+
+
 # ---------------------------------------------------------------------------
 # Comment builders (pure functions — unit-tested, no GitHub calls)
 # ---------------------------------------------------------------------------
@@ -157,6 +197,8 @@ def build_acceptance_comment(submission, pricing_defaulted=False,
         "`failed` label, and this issue is closed.",
         "",
         f"Browse the directory while you wait: {DIRECTORY_URL}",
+        "How validation, scoring and the decision bands work: "
+        f"[Submission Rules & Quality Criteria]({RULES_URL}).",
         f"Questions? Email {CONTACT_EMAIL}.",
     ]
     return "\n".join(body)
@@ -171,10 +213,13 @@ def build_invalid_comment(errors):
         "with the `failed` label.",
         "",
     ]
-    lines += [f"- {err}" for err in errors]
+    lines += [f"- {_with_rule_link(err)}" for err in errors]
     lines += [
         "",
         "### How to fix it",
+        "",
+        f"Full rulebook: [Submission Rules & Quality Criteria]({RULES_URL})"
+        " — each problem above links to the specific rule it broke.",
         "",
         "- Fill in every required field: **Project name, Website URL, "
         "Description, Category, Creator, Submitted by**.",
@@ -291,7 +336,7 @@ def build_inspection_comment(submission, http_result, browser_result,
     caps = score_result.get("caps_applied") or []
     if caps:
         lines += ["", "### Score caps applied", ""]
-        lines += [f"- {cap}" for cap in caps]
+        lines += [f"- {_with_rule_link(cap)}" for cap in caps]
         if score_result.get("uncapped_score") is not None:
             lines.append(
                 f"- Uncapped score would have been "
@@ -321,7 +366,7 @@ def build_denied_comment(submission, score_result, reasons, corrections=None):
         "### Why it failed",
         "",
     ]
-    lines += [f"- {reason}" for reason in reasons]
+    lines += [f"- {_with_rule_link(reason)}" for reason in reasons]
     if score_result is not None:
         lines += [
             "",
@@ -335,11 +380,12 @@ def build_denied_comment(submission, score_result, reasons, corrections=None):
                     f"`{f}`" for f in score_result["hard_fails"]))
     if corrections:
         lines += ["", "### What to fix before resubmitting", ""]
-        lines += [f"- {item}" for item in corrections]
+        lines += [f"- {_with_rule_link(item)}" for item in corrections]
     lines += [
         "",
         "Fix the problems above and submit a new issue — a new submission "
-        "goes through the same inspection and scoring.",
+        "goes through the same inspection and scoring. The full "
+        f"rulebook: [Submission Rules & Quality Criteria]({RULES_URL}).",
         f"Questions? Email {CONTACT_EMAIL}.",
     ]
     return "\n".join(lines)
@@ -356,7 +402,8 @@ def build_manual_review_comment(submission, score_result):
         "reviewer needs to look at the inspection results above before "
         "this can be published. This issue stays **open** with the "
         "`needs-review` label until then — no action is needed from you "
-        "right now.",
+        "right now. How scoring and the decision bands work: "
+        f"[Submission Rules & Quality Criteria]({RULES_URL}#scoring).",
         f"Questions? Email {CONTACT_EMAIL}.",
     ])
 

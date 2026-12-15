@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Submission Rules &amp; Quality Criteria — Open Project Directory</title>
+<meta name="description" content="Exactly what the Open Project Directory requires from a submission: the star rule, agent disclosure, link rules, description quality, and how the 0–100 quality score, caps and decision bands work.">
+<link rel="stylesheet" href="{{ base_path }}/static/css/main.css">
+</head>
+<body>
+<header><p><a href="{{ base_path }}/">← Open Project Directory</a></p></header>
+<main>
+  <h1>📋 Submission Rules &amp; Quality Criteria</h1>
+  <p>Every submission is validated and inspected automatically, and the
+  result — acceptance, score breakdown, publish or deny — is posted on
+  your GitHub issue. This page is the exact rulebook the pipeline
+  enforces. If a comment on your issue links to a section here, that is
+  the rule your submission broke.</p>
+  <p>Submit via the
+  <a href="https://github.com/unaveragetech/open-project-directory/issues/new?template=submit-project.yml">Submit a Project issue template</a>.
+  Required fields: <strong>project name, website URL, description,
+  category, creator</strong>, and <strong>whether a human or an agent/AI
+  is submitting</strong>.</p>
+
+  <h2 id="star">⭐ Star the repository first</h2>
+  <p>Starring the
+  <a href="https://github.com/unaveragetech/open-project-directory">open-project-directory
+  repository</a> is required to submit. Tick the star confirmation box in
+  the form <em>and</em> actually star it: the pipeline checks the repo's
+  stargazers list for the GitHub account that opened the issue. If that
+  account hasn't starred the repo, the submission is closed as
+  <code>failed</code> with a star-then-resubmit message. (If the GitHub
+  API can't be reached to verify, the check is skipped for that run and
+  noted on the issue — an API outage never blocks a submission.)</p>
+
+  <h2 id="agent-disclosure">🤖 Agent/AI submissions must disclose who they act for</h2>
+  <p>Every submission declares whether a human or an agent/AI is
+  submitting. Agent/AI submissions must also state:</p>
+  <ul>
+    <li><strong>On whose behalf</strong> — the human or organisation the
+    agent acts for.</li>
+    <li><strong>The agent's name/branding.</strong></li>
+    <li><strong>A human contact who authorised the submission</strong> —
+    a name plus an email address, or a GitHub handle
+    (<code>@username</code>).</li>
+  </ul>
+  <p>Placeholder answers ("the owner", "AI", "me") don't count and fail
+  validation. The agent branding and the on-whose-behalf are published on
+  the listing as <em>"Submitted by &lt;agent&gt; (agent/AI) on behalf of
+  &lt;human/org&gt;"</em>. The human contact email is
+  <strong>never stored in the catalog and never published</strong> — it
+  stays on the issue, where it was given. (A GitHub handle may be shown
+  if that's what was provided.)</p>
+
+  <h2 id="links">🔗 Link rules: real, distinct, https</h2>
+  <ul>
+    <li>The <strong>website, documentation and repository URLs must all
+    differ</strong> from each other. Pasting the same link into two
+    fields is rejected — the comparison ignores scheme, a leading
+    <code>www.</code>, default ports, fragments, trailing slashes and
+    case, so <code>http://www.site.com/docs/</code> and
+    <code>https://site.com/docs</code> count as the same link. If you
+    don't have a real documentation or repository page, leave that field
+    blank instead of repeating the website.</li>
+    <li><strong>No placeholder URLs.</strong> Links to example.com,
+    your-project, TODO, lorem-ipsum and similar template filler are
+    rejected. Link the real destination.</li>
+    <li>URLs must be valid <code>http(s)</code> URLs, and the
+    <strong>website must use https</strong>.</li>
+  </ul>
+
+  <h2 id="description">✍️ Name and description quality</h2>
+  <ul>
+    <li>Use the project's <strong>real name</strong>. Generic placeholders
+    — "My Project", "Test", "Untitled", "Demo", "Coming Soon" and the
+    like — are rejected.</li>
+    <li>The description must be <strong>at least 40 characters</strong>
+    of real description explaining what the project does.</li>
+    <li>Placeholder or repeated text ("test test test…", lorem ipsum,
+    TODO) and gibberish are rejected. Write it in your own words.</li>
+    <li>Pick at least one category, and if you state pricing it must be
+    one of <code>free</code>, <code>freemium</code>, <code>paid</code> or
+    <code>open-source-free</code>.</li>
+  </ul>
+
+  <h2 id="scoring">📊 Quality scoring (0–100)</h2>
+  <p>Submissions that pass validation are inspected live — DNS,
+  HTTP/TLS, redirects and security headers, a headless-browser render,
+  and a documentation check — then scored out of 100. Components are
+  graded, not pass/fail:</p>
+  <table>
+    <thead>
+      <tr><th>Component</th><th>Weight</th><th>How it's graded</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Website accessibility</td><td>20</td>
+        <td>Full credit when DNS resolves and the site returns HTTP 200.</td></tr>
+      <tr><td>Security / HTTPS</td><td>15</td>
+        <td>Valid HTTPS earns 60% of the component; the remaining 40%
+        scales with how many of the five security headers are present
+        (Content-Security-Policy, Strict-Transport-Security,
+        X-Content-Type-Options, X-Frame-Options, Referrer-Policy).
+        Plain HTTP that returns 200 earns 30%.</td></tr>
+      <tr><td>Content quality</td><td>20</td>
+        <td>Scales with visible words on the rendered page: under 50
+        words 20%, 50–149 words 40%, 150–399 words 60%, 400–999 words
+        80%, 1000+ words full credit. Empty, placeholder or
+        non-rendering pages score 0.</td></tr>
+      <tr><td>Documentation</td><td>15</td>
+        <td>200+ words of real documentation (docs page or README) earns
+        full credit; some documentation earns half; none earns 0.</td></tr>
+      <tr><td>Functionality</td><td>15</td>
+        <td>Renders in a headless browser (50%), no console errors
+        (20%), works at a mobile viewport (15%), no broken images or
+        links (15%).</td></tr>
+      <tr><td>Metadata completeness</td><td>10</td>
+        <td>Half for the required fields (name, website, description,
+        category, creator), half for the optional ones (documentation,
+        repository, pricing, contact).</td></tr>
+      <tr><td>Trust consistency</td><td>5</td>
+        <td>Full unless a hard fail is recorded (below).</td></tr>
+    </tbody>
+  </table>
+  <h3>Decision bands</h3>
+  <ul>
+    <li><strong>85–100 — automatic approval.</strong> Published, live
+    profile link posted on the issue.</li>
+    <li><strong>70–84 — manual review.</strong> The issue stays open with
+    the <code>needs-review</code> label for a human to check.</li>
+    <li><strong>60–69 — request corrections.</strong> Denied with the
+    specific fixes needed; resubmit once they're done.</li>
+    <li><strong>Below 60 — reject.</strong> Closed as
+    <code>failed</code> with the reasons.</li>
+  </ul>
+
+  <h2 id="caps">🧢 Score caps: nowhere to read more, no way to reach you</h2>
+  <p>Two caps apply after the components are summed, however polished
+  the demo page is:</p>
+  <ul>
+    <li><strong>No documentation URL <em>and</em> no repository
+    URL</strong> — total capped at <strong>69</strong>. A listing with
+    nowhere to read more can never reach manual review or automatic
+    approval.</li>
+    <li><strong>Additionally no contact</strong> (no contact field, no
+    contact email, no agent human contact) — total capped at
+    <strong>59</strong>, which is a rejection. A thin demo page with no
+    docs, no source and no way to reach anyone does not get listed.</li>
+  </ul>
+  <p>The fix is simple: link real documentation or a repository, and
+  give a contact. Either one lifts the tighter cap; both together lift
+  caps entirely.</p>
+
+  <h2 id="hard-fails">⛔ Hard fails</h2>
+  <p>Some findings block publication regardless of score: detected
+  malware, phishing, deceptive redirects, dangerous downloads, and
+  SSRF attempts against the inspector. A hard fail is a rejection even
+  at 100/100.</p>
+
+  <h2 id="checklist">✅ What a strong submission looks like</h2>
+  <ul>
+    <li>⭐ The submitting account has starred the repository.</li>
+    <li>Real project name; a description of 40+ characters that says
+    what it does, in your own words.</li>
+    <li>Website on https, returning 200, rendering real content
+    (400+ visible words), no console errors, works on mobile.</li>
+    <li>Security headers set — all five earns the full security
+    component.</li>
+    <li>A documentation URL <em>and/or</em> repository URL, each
+    different from the website and from each other, with 200+ words of
+    real docs.</li>
+    <li>Optional fields filled in: pricing and a contact.</li>
+    <li>Agents: on-whose-behalf, agent branding, and an authorising
+    human contact, all real values.</li>
+  </ul>
+
+  <h2 id="rejected">❌ What gets rejected</h2>
+  <ul>
+    <li>Submitting without starring the repo.</li>
+    <li>An agent submission that won't say who it acts for, or gives
+    placeholder disclosure ("the owner", "AI", "me").</li>
+    <li>The same link pasted as website, documentation and repository —
+    or placeholder links like example.com/your-project.</li>
+    <li>"My Project" with a description of "test test test…".</li>
+    <li>A thin demo page — a hundred words, no security headers, no
+    documentation, no repository, no contact. It may render perfectly
+    and still score under 60 once graded components and the caps apply.
+    That is by design: the directory lists projects people can read
+    about, inspect, and reach — not bare demos.</li>
+    <li>Anything with a hard fail, whatever the score.</li>
+  </ul>
+
+  <h2>Expedited review</h2>
+  <p>Paid expedited-review tiers require the Cash App transaction code
+  in the form so the donation can be verified; the free tier needs
+  none. A donation moves a submission up the queue — it never
+  guarantees approval, and every rule on this page still applies. See
+  <a href="{{ base_path }}/expedited-review/">expedited review</a>.</p>
+
+  <h2>Questions</h2>
+  <p>Questions, corrections, or a listing to report:
+  <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+</main>
+<footer class="site-footer">
+  <p>Open Project Directory · <a href="https://github.com/unaveragetech/open-project-directory">Source on GitHub</a> · <a href="{{ base_path }}/agents/">🤖 For Agents</a></p>
+</footer>
+</body>
+</html>

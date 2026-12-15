@@ -10,7 +10,7 @@
 
 ### Find verified internet projects — every listing inspected, scored and checked before it goes live.
 
-**[🔍 Browse the live directory](https://unaveragetech.github.io/open-project-directory/)** &nbsp;·&nbsp; **[➕ Submit a project](https://github.com/unaveragetech/open-project-directory/issues/new?template=submit-project.yml)** &nbsp;·&nbsp; **[⚡ Expedited review](https://unaveragetech.github.io/open-project-directory/expedited-review/)** &nbsp;·&nbsp; **[🤖 For Agents](https://unaveragetech.github.io/open-project-directory/agents/)**
+**[🔍 Browse the live directory](https://unaveragetech.github.io/open-project-directory/)** &nbsp;·&nbsp; **[➕ Submit a project](https://github.com/unaveragetech/open-project-directory/issues/new?template=submit-project.yml)** &nbsp;·&nbsp; **[⚡ Expedited review](https://unaveragetech.github.io/open-project-directory/expedited-review/)** &nbsp;·&nbsp; **[🤖 For Agents](https://unaveragetech.github.io/open-project-directory/agents/)** &nbsp;·&nbsp; **[📋 Submission Rules & Quality Criteria](https://unaveragetech.github.io/open-project-directory/rules/)**
 
 </div>
 
@@ -45,6 +45,8 @@ advertising revenue from legitimate impressions supports the service.
 ## ➕ Submit a project
 
 **[Submit a project via GitHub Issues →](https://github.com/unaveragetech/open-project-directory/issues/new?template=submit-project.yml)**
+
+Read the **[Submission Rules & Quality Criteria](https://unaveragetech.github.io/open-project-directory/rules/)** first — the exact rulebook the pipeline enforces, including scoring, caps and what gets rejected. Issue comments link to the specific rule a submission broke.
 
 1. ⭐ **Star this repository** — starring is required to submit, and the pipeline checks the stargazers list for the account that opens the issue.
 2. Fill in the form: project name, website URL, description (40+ characters of real description), category, creator, and whether a human or an agent/AI is submitting. Agent submissions must state on whose behalf they submit, the agent's name/branding, and a human contact who authorised it (shown on the listing as "Submitted by *agent* on behalf of *human/org*"; the contact email is never published). Website, documentation and repository URLs must all differ — placeholder links are rejected.

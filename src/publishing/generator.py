@@ -8,6 +8,7 @@ Outputs:
   site/expedited-review/index.html expedited-review page (see
                                    config/expedited_review.yml — PROPOSED tiers)
   site/agents/index.html           For Agents page (raw HTTPS access + ad rule)
+  site/rules/index.html            Submission Rules & Quality Criteria page
   site/catalog.json                full catalog as JSON, for agents and scripts
   site/static/                     copied CSS/JS
 """
@@ -82,7 +83,8 @@ def generate_site(data_path=DEFAULT_DATA, out_dir=DEFAULT_OUT,
     with open(os.path.join(out_dir, ".nojekyll"), "w", encoding="utf-8") as fh:
         fh.write("")
     counts = {"projects": 0, "profiles": 0, "interstitials": 0,
-              "expedited_pages": 0, "agents_pages": 0, "catalog": 0}
+              "expedited_pages": 0, "agents_pages": 0, "rules_pages": 0,
+              "catalog": 0}
 
     # Public site URL (used by the agents page and catalog links).
     site_url = "https://unaveragetech.github.io" + base_path
@@ -157,6 +159,16 @@ def generate_site(data_path=DEFAULT_DATA, out_dir=DEFAULT_OUT,
     with open(os.path.join(agents_dir, "index.html"), "w", encoding="utf-8") as fh:
         fh.write(agents_html)
     counts["agents_pages"] = 1
+
+    # Submission Rules & Quality Criteria page. Issue comments deep-link
+    # to its anchors (e.g. /rules/#star), so keep the ids stable.
+    rules_dir = os.path.join(out_dir, "rules")
+    os.makedirs(rules_dir, exist_ok=True)
+    rules_html = env.get_template("rules.html").render(
+        base_path=base_path, contact_email=DIRECTORY_CONTACT_EMAIL)
+    with open(os.path.join(rules_dir, "index.html"), "w", encoding="utf-8") as fh:
+        fh.write(rules_html)
+    counts["rules_pages"] = 1
 
     for project in projects:
         slug = project["slug"]
