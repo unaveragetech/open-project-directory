@@ -135,6 +135,8 @@ def generate_site(data_path=DEFAULT_DATA, out_dir=DEFAULT_OUT,
             "go_url": f"{site_url}/go/{slug}/",
             "documentation_url": p.get("documentation_url", ""),
             "repository_url": p.get("repository_url", ""),
+            "submitted_by_agent": p.get("submitted_by_agent", ""),
+            "submitted_on_behalf_of": p.get("submitted_on_behalf_of", ""),
         })
     catalog = {"directory": "Open Project Directory",
                "catalog_url": f"{site_url}/catalog.json",

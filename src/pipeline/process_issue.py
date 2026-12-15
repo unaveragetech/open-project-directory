@@ -51,7 +51,7 @@ from ..submission.parser import (
     parse_issue_body,
     parse_links,
 )
-from ..submission.validator import validate_submission
+from ..submission.validator import is_agent_submission, validate_submission
 
 REPO = "unaveragetech/open-project-directory"
 DIRECTORY_URL = "https://unaveragetech.github.io/open-project-directory/"
@@ -96,6 +96,15 @@ def _fields_table(submission):
         ("Project", submission.get("name") or "—"),
         ("Website", submission.get("website") or "—"),
         ("Creator", submission.get("creator") or "—"),
+    ]
+    if is_agent_submission(submission):
+        rows.append((
+            "Submitted by",
+            f"{submission.get('agent_name') or 'agent'} (agent/AI) on "
+            f"behalf of {submission.get('agent_on_behalf_of') or '—'}"))
+    elif submission.get("submitted_by"):
+        rows.append(("Submitted by", "Human"))
+    rows += [
         ("Categories", ", ".join(submission.get("category") or []) or "—"),
         ("Pricing", submission.get("pricing") or "not stated"),
         ("Documentation", submission.get("documentation") or "—"),
@@ -107,7 +116,8 @@ def _fields_table(submission):
     return "\n".join(lines)
 
 
-def build_acceptance_comment(submission, pricing_defaulted=False):
+def build_acceptance_comment(submission, pricing_defaulted=False,
+                             star_unverified=False):
     body = [
         "## ✅ Submission accepted — queued for inspection",
         "",
@@ -123,6 +133,15 @@ def build_acceptance_comment(submission, pricing_defaulted=False):
             "> Pricing was not stated in the submission, so the listing will "
             "show **freemium** until the creator says otherwise — reply on "
             "this issue to correct it.",
+            "",
+        ]
+    if star_unverified:
+        body += [
+            "> ⭐ The star check could not reach the GitHub API just now, "
+            "so it was skipped for this run — submissions require "
+            "starring the "
+            "[open-project-directory repo]"
+            "(https://github.com/unaveragetech/open-project-directory).",
             "",
         ]
     body += [
@@ -158,8 +177,18 @@ def build_invalid_comment(errors):
         "### How to fix it",
         "",
         "- Fill in every required field: **Project name, Website URL, "
-        "Description, Category, Creator**.",
-        "- The website must be a valid `https://` URL.",
+        "Description, Category, Creator, Submitted by**.",
+        "- ⭐ **Star the "
+        "[open-project-directory repo]"
+        "(https://github.com/unaveragetech/open-project-directory)** — "
+        "starring is required to submit, and the pipeline checks the "
+        "stargazers list for the account that opened the issue.",
+        "- The website must be a valid `https://` URL, and the website, "
+        "documentation and repository URLs must all differ — no "
+        "placeholder links (example.com, your-project, TODO).",
+        "- Agent/AI submissions must state on whose behalf they submit, "
+        "the agent's name/branding, and a human contact who authorised "
+        "the submission (name + email, or GitHub handle).",
         "- Paid expedited-review tiers need a Cash App transaction code.",
         f"- Questions? Email {CONTACT_EMAIL}.",
     ]
@@ -423,6 +452,22 @@ def submission_to_project(submission, score_result, today=None,
         "source_urls": source_urls,
         "tags": tags,
     }
+    if is_agent_submission(submission):
+        # Disclosure is public: agent branding + who it acted for are
+        # recorded and shown on the listing. The human contact email is
+        # NEVER stored or published (this repo is public) — it stays in
+        # the issue. A GitHub handle, if that is what was given, may be.
+        project["submitted_by_agent"] = (
+            submission.get("agent_name") or "").strip()
+        project["submitted_on_behalf_of"] = (
+            submission.get("agent_on_behalf_of") or "").strip()
+        contact = str(submission.get("agent_human_contact") or "")
+        handle = re.search(r"(?:^|\s)@([A-Za-z0-9][A-Za-z0-9-]*)\b"
+                           r"|github\.com/([A-Za-z0-9][A-Za-z0-9-]*)",
+                           contact)
+        if handle:
+            project["submitted_by_handle"] = (
+                handle.group(1) or handle.group(2))
     return project, pricing_defaulted
 
 
@@ -546,6 +591,51 @@ class GitHubClient:
         return self._request("PATCH", f"/issues/{number}",
                              {"state": "closed"})
 
+    def has_starred(self, login):
+        """True if ``login`` is in this repo's stargazers (paginated)."""
+        login = (login or "").lower()
+        page = 1
+        while page <= 100:  # 10k stargazers; far beyond current scale
+            batch = self._request(
+                "GET", f"/stargazers?per_page=100&page={page}")
+            if not batch:
+                return False
+            if any((user.get("login") or "").lower() == login
+                   for user in batch if isinstance(user, dict)):
+                return True
+            if len(batch) < 100:
+                return False
+            page += 1
+        return False
+
+
+STAR_REQUIRED_ERROR = (
+    "⭐ star required: the account that opened this issue has not "
+    "starred the open-project-directory repository yet. Starring is "
+    "required to submit — please star "
+    "https://github.com/unaveragetech/open-project-directory, then "
+    "submit a new issue. Thanks for supporting the directory!")
+
+
+def check_star(client, login):
+    """Verify the submitter starred the repo.
+
+    Returns True (starred), False (definitely not starred) or None
+    (could not verify). A transient GitHub API failure must not
+    hard-fail a submission: the check retries once, and if it still
+    cannot verify, the pipeline continues and notes it on the issue.
+    A client without has_starred, or an unknown author login, also
+    yields None.
+    """
+    if not login or not hasattr(client, "has_starred"):
+        return None
+    for _attempt in range(2):
+        try:
+            return bool(client.has_starred(login))
+        except Exception:  # noqa: BLE001 - retry once, then degrade
+            continue
+    return None
+
 
 # ---------------------------------------------------------------------------
 # Orchestration
@@ -612,13 +702,29 @@ def run_pipeline(issue_number, issue_body, data_path, client,
         return {"outcome": "invalid", "issue_number": issue_number,
                 "errors": errors}
 
+    # Star requirement: the issue author must have starred the repo.
+    # Verified against the stargazers list; an unverifiable check (API
+    # failure after one retry) does not block the submission.
+    author_login = ((issue.get("user") or {}).get("login")
+                    if isinstance(issue.get("user"), dict) else None)
+    star = check_star(client, author_login)
+    if star is False:
+        errors = [STAR_REQUIRED_ERROR]
+        client.comment_issue(issue_number, build_invalid_comment(errors))
+        client.add_labels(issue_number, ["failed"])
+        client.remove_label(issue_number, "queued")
+        client.close_issue(issue_number)
+        return {"outcome": "invalid", "issue_number": issue_number,
+                "errors": errors}
+
     # Accepted: comment the fields received, then inspect.
     # Pricing default is decided when the project is built; for the
     # acceptance comment, note it only if the submitter left it blank.
     pricing_defaulted = not (submission.get("pricing") or "").strip()
     client.comment_issue(
         issue_number,
-        build_acceptance_comment(submission, pricing_defaulted))
+        build_acceptance_comment(submission, pricing_defaulted,
+                                 star_unverified=star is None))
     client.add_labels(issue_number, ["queued"])
     client.add_labels(issue_number, ["inspecting"])
     client.comment_issue(issue_number, build_pending_comment(submission))

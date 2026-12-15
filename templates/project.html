@@ -25,6 +25,7 @@
       <dt>Pricing</dt><dd>{{ project.pricing }}</dd>
       <dt>Open source</dt><dd>{% if project.open_source %}Yes{% else %}No{% endif %}</dd>
       <dt>Creator</dt><dd>{{ project.creator }}</dd>
+      {% if project.submitted_by_agent %}<dt>Submitted by</dt><dd>{{ project.submitted_by_agent }} (agent/AI) on behalf of {{ project.submitted_on_behalf_of }}{% if project.submitted_by_handle %} (<a href="https://github.com/{{ project.submitted_by_handle }}">@{{ project.submitted_by_handle }}</a>){% endif %}</dd>{% endif %}
       <dt>Website</dt><dd><a href="{{ project.website_url }}">{{ project.website_url }}</a></dd>
       {% if project.documentation_url %}<dt>Documentation</dt><dd><a href="{{ project.documentation_url }}">{{ project.documentation_url }}</a></dd>{% endif %}
       {% if project.repository_url %}<dt>Repository</dt><dd><a href="{{ project.repository_url }}">{{ project.repository_url }}</a></dd>{% endif %}

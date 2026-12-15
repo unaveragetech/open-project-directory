@@ -32,6 +32,12 @@ FIELD_MAP = {
     "transaction code": "transaction_code",
     "expedited email": "contact_email",
     "contact email": "contact_email",
+    "submitted by": "submitted_by",
+    "on whose behalf (agent submissions)": "agent_on_behalf_of",
+    "agent name / branding (agent submissions)": "agent_name",
+    "human contact who authorised this submission (agent submissions)":
+        "agent_human_contact",
+    "star the directory repo": "star_confirmed",
 }
 
 HEADING_RE = re.compile(r"^###\s+(.+?)\s*$", re.MULTILINE)

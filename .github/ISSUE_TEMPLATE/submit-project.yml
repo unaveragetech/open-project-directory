@@ -14,7 +14,7 @@ body:
     id: website
     attributes:
       label: Website URL
-      description: Primary destination (must be https where possible).
+      description: Primary destination (must be https where possible). Must differ from the documentation and repository URLs.
       placeholder: https://example.com
     validations:
       required: true
@@ -22,7 +22,7 @@ body:
     id: description
     attributes:
       label: Description
-      description: What does the project do?
+      description: What does the project do? At least 40 characters of real description — placeholder text is rejected.
     validations:
       required: true
   - type: dropdown
@@ -37,6 +37,7 @@ body:
     id: documentation
     attributes:
       label: Documentation URL
+      description: Must differ from the website URL — link the real docs page, or leave blank.
       placeholder: https://docs.example.com
     validations:
       required: false
@@ -44,6 +45,7 @@ body:
     id: repository
     attributes:
       label: Repository URL
+      description: Must differ from the website and documentation URLs.
       placeholder: https://github.com/example/project
     validations:
       required: false
@@ -54,6 +56,37 @@ body:
       description: Individual or organisation.
     validations:
       required: true
+  - type: dropdown
+    id: submitted_by
+    attributes:
+      label: Submitted by
+      description: Is a human submitting this directly, or an agent/AI submitting on someone's behalf? Agent submissions must complete the next three fields.
+      options:
+        - Human
+        - Agent / AI
+    validations:
+      required: true
+  - type: input
+    id: agent_on_behalf_of
+    attributes:
+      label: On whose behalf (agent submissions)
+      description: Required if an agent/AI is submitting — the human or organisation the agent acts for. Shown on the listing.
+    validations:
+      required: false
+  - type: input
+    id: agent_name
+    attributes:
+      label: Agent name / branding (agent submissions)
+      description: Required if an agent/AI is submitting — the agent's name or branding. Shown on the listing.
+    validations:
+      required: false
+  - type: input
+    id: agent_human_contact
+    attributes:
+      label: Human contact who authorised this submission (agent submissions)
+      description: Required if an agent/AI is submitting — name + email, or a GitHub handle (@username), for the human who authorised it. Stays in this issue only; never published (a GitHub handle may be shown).
+    validations:
+      required: false
   - type: input
     id: contact
     attributes:
@@ -117,6 +150,14 @@ body:
       description: Demo, API, downloads, community — one per line.
     validations:
       required: false
+  - type: checkboxes
+    id: star_confirmed
+    attributes:
+      label: Star the directory repo
+      description: Starring is required to submit — the pipeline checks the stargazers list for your account.
+      options:
+        - label: I have starred the open-project-directory repository (https://github.com/unaveragetech/open-project-directory).
+          required: true
   - type: checkboxes
     id: confirm
     attributes:

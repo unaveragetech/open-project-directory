@@ -23,9 +23,10 @@ EXPECTED = [
 
 
 def _base():
-    return {"name": "Example", "website": "https://example.com",
-            "description": "An example.", "category": ["AI"],
-            "creator": "Example Dev"}
+    return {"name": "Widget Forge", "website": "https://widgetforge.dev",
+            "description": "Builds and ships small developer widgets.",
+            "category": ["AI"], "creator": "Widget Dev",
+            "submitted_by": "Human"}
 
 
 def test_tier_config_loads():

@@ -28,7 +28,7 @@ class FakeClient:
     """Stand-in for GitHubClient: records comments/labels/close calls."""
 
     def __init__(self, labels=None, state="open",
-                 title="[Submission] Test Project"):
+                 title="[Submission] Widget Forge"):
         self.labels = list(labels if labels is not None else ["submitted"])
         self.state = state
         self.title = title
@@ -60,25 +60,28 @@ class FakeClient:
 
 
 BODY = """### Project name
-Test Project
+Widget Forge
 
 ### Website URL
-https://example.com
+https://widgetforge.dev
 
 ### Description
-Does useful things for developers.
+Builds and ships small developer widgets from the browser.
 
 ### Category
 AI, Developer Tools
 
 ### Documentation URL
-https://docs.example.com
+https://docs.widgetforge.dev
 
 ### Repository URL
-https://github.com/example/project
+https://github.com/widgetforge/widget-forge
 
 ### Creator
 Jesse
+
+### Submitted by
+Human
 
 ### Pricing
 free
@@ -102,6 +105,9 @@ https://tokenbroker.org/docs
 ### Creator
 Jesse
 
+### Submitted by
+Human
+
 ### Pricing
 freemium
 """
@@ -109,7 +115,7 @@ freemium
 
 def _http_ok():
     return {"http_status": 200, "dns_ok": True, "https_ok": True,
-            "final_url": "https://example.com", "tls_version": "TLSv1.3",
+            "final_url": "https://widgetforge.dev", "tls_version": "TLSv1.3",
             "missing_security_headers": [], "robots_txt": True,
             "sitemap": True, "errors": []}
 
@@ -122,7 +128,7 @@ def _browser_ok():
 
 def _docs_ok():
     return {"documentation": {"word_count": 500,
-                              "source_url": "https://docs.example.com"},
+                              "source_url": "https://docs.widgetforge.dev"},
             "errors": []}
 
 
@@ -185,8 +191,8 @@ def test_acceptance_comment_lists_fields_and_next_steps():
     from src.pipeline.process_issue import parse_and_normalize
     submission = parse_and_normalize(BODY)
     comment = build_acceptance_comment(submission)
-    assert "Test Project" in comment
-    assert "https://example.com" in comment
+    assert "Widget Forge" in comment
+    assert "https://widgetforge.dev" in comment
     assert "queued" in comment.lower()
     assert "Inspection" in comment and "Publish or deny" in comment
 
@@ -200,12 +206,12 @@ def test_invalid_comment_names_each_missing_field():
 
 
 def test_inspection_comment_has_score_table_band_and_findings():
-    submission = {"name": "Test Project", "website": "https://example.com"}
+    submission = {"name": "Widget Forge", "website": "https://widgetforge.dev"}
     score = score_inspection(_http_ok(), _browser_ok(), _docs_ok(),
-                             {"name": "x", "website": "https://example.com",
+                             {"name": "x", "website": "https://widgetforge.dev",
                               "description": "d", "category": ["AI"],
                               "creator": "c",
-                              "documentation": "https://docs.example.com",
+                              "documentation": "https://docs.widgetforge.dev",
                               "repository": "https://github.com/e/p",
                               "pricing": "free"})
     comment = build_inspection_comment(submission, _http_ok(), _browser_ok(),
@@ -238,9 +244,9 @@ def test_duplicate_comment_has_live_url():
 
 def test_published_comment_has_profile_url():
     comment = build_published_comment(
-        {"name": "Test Project", "slug": "test-project"},
+        {"name": "Widget Forge", "slug": "widget-forge"},
         {"score": 92.0, "decision": "auto_approve"})
-    assert profile_url("test-project") in comment
+    assert profile_url("widget-forge") in comment
     assert "92.00/100" in comment
 
 
@@ -257,7 +263,7 @@ def test_submission_to_project_invents_no_features():
     submission = parse_and_normalize(BODY)
     project, _ = submission_to_project(
         submission, {"score": 95.0}, today="2026-11-25", https_verified=True)
-    assert project["slug"] == "test-project"
+    assert project["slug"] == "widget-forge"
     assert project["features"] == []
     assert project["tags"] == ["ai", "developer-tools"]
     assert project["quality_score"] == 95
@@ -286,11 +292,11 @@ def test_publish_path_adds_project_and_waits_for_finalize(tmp_path):
                            inspect_fn=_fake_inspect("perfect"),
                            today="2026-11-25")
     assert outcome["outcome"] == "publish"
-    assert outcome["slug"] == "test-project"
-    assert outcome["profile_url"] == profile_url("test-project")
+    assert outcome["slug"] == "widget-forge"
+    assert outcome["profile_url"] == profile_url("widget-forge")
     projects = json.loads(open(data_path).read())["projects"]
     assert len(projects) == 1
-    assert projects[0]["name"] == "Test Project"
+    assert projects[0]["name"] == "Widget Forge"
     assert projects[0]["features"] == []  # nothing invented
     # Not closed yet: the workflow deploys first, finalize closes it.
     assert not client.closed
@@ -305,15 +311,15 @@ def test_finalize_posts_live_url_labels_published_and_closes(tmp_path):
     client = FakeClient(labels=["submitted", "passed"])
     outcome_path = tmp_path / "pipeline_outcome.json"
     outcome_path.write_text(json.dumps({
-        "outcome": "publish", "issue_number": 2, "slug": "test-project",
-        "name": "Test Project", "profile_url": profile_url("test-project"),
+        "outcome": "publish", "issue_number": 2, "slug": "widget-forge",
+        "name": "Widget Forge", "profile_url": profile_url("widget-forge"),
         "score": 100.0, "decision": "auto_approve"}), encoding="utf-8")
     result = finalize_published(2, str(outcome_path), client)
     assert result["outcome"] == "published"
-    assert result["profile_url"] == profile_url("test-project")
+    assert result["profile_url"] == profile_url("widget-forge")
     assert client.closed
     assert "published" in client.labels
-    assert any("Published!" in c and profile_url("test-project") in c
+    assert any("Published!" in c and profile_url("widget-forge") in c
                for c in client.comments)
 
 
@@ -427,9 +433,9 @@ def test_submission_workflow_has_write_permissions_and_deploy():
 
 def test_unchecked_submission_flags_are_not_published():
     submission = {
-        "name": "Test Project",
-        "slug": "test-project",
-        "website": "https://example.com",
+        "name": "Widget Forge",
+        "slug": "widget-forge",
+        "website": "https://widgetforge.dev",
         "creator": "Tester",
         "description": "An educational utility.",
         "category": ["Education"],

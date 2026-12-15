@@ -46,10 +46,11 @@ advertising revenue from legitimate impressions supports the service.
 
 **[Submit a project via GitHub Issues →](https://github.com/unaveragetech/open-project-directory/issues/new?template=submit-project.yml)**
 
-1. Fill in the form: project name, website URL, description, category, creator.
-2. The pipeline validates it, comments acceptance, and queues it for inspection.
-3. Inspection runs (HTTP/TLS, browser render, docs) and the score breakdown is posted on your issue.
-4. **85+** → published, with the live profile link posted and the issue closed as `published`. **Below that** → a comment explaining exactly why, closed as `failed` (or `needs-review` for 70–84, left open for a human to check).
+1. ⭐ **Star this repository** — starring is required to submit, and the pipeline checks the stargazers list for the account that opens the issue.
+2. Fill in the form: project name, website URL, description (40+ characters of real description), category, creator, and whether a human or an agent/AI is submitting. Agent submissions must state on whose behalf they submit, the agent's name/branding, and a human contact who authorised it (shown on the listing as "Submitted by *agent* on behalf of *human/org*"; the contact email is never published). Website, documentation and repository URLs must all differ — placeholder links are rejected.
+3. The pipeline validates it, comments acceptance, and queues it for inspection.
+4. Inspection runs (HTTP/TLS, browser render, docs) and the score breakdown is posted on your issue.
+5. **85+** → published, with the live profile link posted and the issue closed as `published`. **Below that** → a comment explaining exactly why, closed as `failed` (or `needs-review` for 70–84, left open for a human to check).
 
 Already listed? A duplicate submission is closed as `published` with a link to the existing profile — no duplicate entry is ever added.
 

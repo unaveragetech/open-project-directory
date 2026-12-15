@@ -14,8 +14,8 @@ NOW = datetime(2026, 11, 26, 1, 0, tzinfo=timezone.utc)
 
 
 def _body(name, website):
-    return BODY.replace("Test Project", name).replace(
-        "https://example.com", website)
+    return BODY.replace("Widget Forge", name).replace(
+        "https://widgetforge.dev", website)
 
 
 def _issue(number, labels=("submitted",), updated_hours_ago=1,
@@ -25,8 +25,8 @@ def _issue(number, labels=("submitted",), updated_hours_ago=1,
     return {"number": number, "state": state, "title": "[Submission] X",
             "labels": [{"name": label} for label in labels],
             "updated_at": updated, "created_at": created,
-            "body": _body(f"Test Project {number}",
-                          f"https://example{number}.com")}
+            "body": _body(f"Widget Forge {number}",
+                          f"https://widgetforge{number}.dev")}
 
 
 class ListClient(FakeClient):
@@ -136,9 +136,9 @@ def test_sweep_recovers_passed_issue_already_in_catalog(tmp_path):
     no second entry (the #23/#35 case, 2026-11-26)."""
     data_path = os.path.join(tmp_path, "projects.json")
     with open(data_path, "w", encoding="utf-8") as fh:
-        json.dump({"projects": [{"name": "Test Project 4",
-                                 "slug": "test-project-4",
-                                 "website": "https://example4.com"}]}, fh)
+        json.dump({"projects": [{"name": "Widget Forge 4",
+                                 "slug": "widget-forge-4",
+                                 "website": "https://widgetforge4.dev"}]}, fh)
     issues = [_issue(4, labels=("submitted", "passed"), updated_hours_ago=5)]
     client = ListClient(issues)
     summary = sweep(data_path, client, out_dir=str(tmp_path),

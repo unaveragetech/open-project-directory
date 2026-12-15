@@ -3,9 +3,10 @@ from src.submission.normalizer import normalize_submission, slugify, find_duplic
 
 
 def _valid():
-    return {"name": "Example", "website": "https://example.com",
-            "description": "Does things.", "category": ["AI"],
-            "creator": "Someone"}
+    return {"name": "Widget Forge", "website": "https://widgetforge.dev",
+            "description": "Builds and ships small developer widgets.",
+            "category": ["AI"], "creator": "Someone",
+            "submitted_by": "Human"}
 
 
 def test_valid_submission_passes():
