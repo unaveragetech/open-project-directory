@@ -1407,6 +1407,37 @@
         "utilities",
         "open-source"
       ]
+    },
+    {
+      "name": "DeedArc Bridging Loan Calculator",
+      "slug": "deedarc-bridging-loan-calculator",
+      "website_url": "https://deedarc.com/tools/bridging-loan-calculator",
+      "documentation_url": "https://deedarc.com/tools/bridging-loan-calculator",
+      "repository_url": "",
+      "creator": "DeedArc",
+      "description": "A free browser calculator for estimating the cost of a UK property bridging loan. Enter the loan size, term, monthly interest rate and fees to see how they affect the estimated cost. The page explains the calculations and is available without an account.",
+      "category": [
+        "Finance",
+        "Utilities"
+      ],
+      "pricing": "free",
+      "open_source": false,
+      "platforms": [
+        "web"
+      ],
+      "features": [],
+      "status": "Operational",
+      "https_verified": true,
+      "quality_score": 99,
+      "last_verified": "2026-12-15",
+      "source_urls": [
+        "https://deedarc.com/tools/bridging-loan-calculator",
+        "https://deedarc.com/tools/bridging-loan-calculator"
+      ],
+      "tags": [
+        "finance",
+        "utilities"
+      ]
     }
   ]
 }
