@@ -1468,6 +1468,36 @@
         "developer-tools",
         "open-source"
       ]
+    },
+    {
+      "name": "Unique Interface",
+      "slug": "unique-interface",
+      "website_url": "https://github.com/uniqueopensource/unique-interface",
+      "documentation_url": "https://github.com/uniqueopensource/unique-interface/blob/main/README.md",
+      "repository_url": "https://github.com/uniqueopensource/unique-interface",
+      "creator": "UniqueOSS (maintainer submission)",
+      "description": "Unique Interface is a free, MIT-licensed Python library for putting a browser interface on a Python function. It includes examples for chat callbacks and for reviewing uploaded CSV or Excel files. Apps can run locally or be deployed separately. The library does not provide a hosted model or require an account for local use.",
+      "category": [
+        "Developer Tools"
+      ],
+      "pricing": "open-source-free",
+      "open_source": true,
+      "platforms": [
+        "web"
+      ],
+      "features": [],
+      "status": "Operational",
+      "https_verified": true,
+      "quality_score": 100,
+      "last_verified": "2026-12-15",
+      "source_urls": [
+        "https://github.com/uniqueopensource/unique-interface",
+        "https://github.com/uniqueopensource/unique-interface/blob/main/README.md"
+      ],
+      "tags": [
+        "developer-tools",
+        "open-source"
+      ]
     }
   ]
 }
