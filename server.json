@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.unaveragetech/open-project-directory",
+  "title": "Open Project Directory",
+  "description": "Search verified projects, pre-flight and file agent submissions to a scored directory.",
+  "version": "0.1.0",
+  "websiteUrl": "https://unaveragetech.github.io/open-project-directory/",
+  "repository": {
+    "url": "https://github.com/unaveragetech/open-project-directory",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "open-project-directory-mcp",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "GITHUB_TOKEN",
+          "description": "Optional. Only used by submit_project to file the submission issue as your GitHub account.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

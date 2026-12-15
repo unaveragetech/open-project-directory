@@ -1,0 +1,44 @@
+# Publish the MCP server package to PyPI (trusted publishing, no stored
+# token) and then to the Official MCP Registry (GitHub OIDC namespace).
+# One-time setup by the owner:
+#   1. Create a PyPI account.
+#   2. PyPI -> Publishing -> add trusted publisher: owner unaveragetech,
+#      repo open-project-directory, workflow publish-mcp.yml,
+#      environment pypi. (Pending publisher works before first upload.)
+#   3. Run this workflow (Actions tab -> Publish MCP server -> Run).
+name: Publish MCP server
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pypi:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build && python -m build mcp-server --outdir mcp-server/dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: mcp-server/dist
+  registry:
+    needs: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install mcp-publisher
+        run: |
+          gh release download --repo modelcontextprotocol/registry \
+            --pattern 'mcp-publisher_linux_amd64.tar.gz' --clobber
+          tar xzf mcp-publisher_linux_amd64.tar.gz
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish
