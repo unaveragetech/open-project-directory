@@ -249,7 +249,7 @@ and projects.
 ## 🗂️ Repository layout
 
 ```
-.github/ISSUE_TEMPLATE/   submit-project.yml, report-project.yml
+.github/ISSUE_TEMPLATE/   submit, report, adjustment, removal, claim, question forms
 .github/workflows/        submission.yml, inspection.yml, publishing.yml, maintenance.yml
 src/submission/           parser.py, validator.py, normalizer.py
 src/pipeline/             process_issue.py   (issue lifecycle: comments, labels, close)
@@ -290,6 +290,15 @@ inject scripts into generated pages. See `src/inspection/security_inspector.py`.
   [Expedited review](#expedited-review-proposed-tiers) above)
 - **Submit a project:**
   [GitHub Issues — Submit a Project](https://github.com/unaveragetech/open-project-directory/issues/new?template=submit-project.yml)
+- **Listing operations** (process in the
+  [rules page](https://unaveragetech.github.io/open-project-directory/rules/#reports)):
+  [Report a listing](https://github.com/unaveragetech/open-project-directory/issues/new?template=report-project.yml) ·
+  [Request an adjustment](https://github.com/unaveragetech/open-project-directory/issues/new?template=adjust-listing.yml) ·
+  [Request removal](https://github.com/unaveragetech/open-project-directory/issues/new?template=remove-listing.yml) ·
+  [Claim a listing](https://github.com/unaveragetech/open-project-directory/issues/new?template=claim-listing.yml) ·
+  [Question / feedback](https://github.com/unaveragetech/open-project-directory/issues/new?template=question.yml).
+  Reports are re-inspected live and flagged for owner review; nothing
+  is removed, changed or transferred automatically.
 
 ## License
 

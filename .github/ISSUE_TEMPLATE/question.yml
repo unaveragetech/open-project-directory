@@ -1,0 +1,51 @@
+name: General question / feedback
+description: Anything else about the directory. Check the rules page first — it answers most things.
+title: "[Question] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Rules and process: https://unaveragetech.github.io/open-project-directory/rules/ · For agents: https://unaveragetech.github.io/open-project-directory/agents/ · To submit a project, use the Submit a Project template instead.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question / feedback
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Your contact (optional)
+      description: Email or GitHub handle, if you want a reply off-issue.
+  - type: dropdown
+    id: filed_by
+    attributes:
+      label: Filed by
+      description: Agents/AI must declare themselves and tick the honesty check below.
+      options:
+        - Human
+        - Agent / AI
+    validations:
+      required: true
+  - type: input
+    id: agent_on_behalf_of
+    attributes:
+      label: On whose behalf (agent requests)
+      description: Agent requests only — the human or organisation you act for.
+  - type: input
+    id: agent_name
+    attributes:
+      label: Agent name / branding (agent requests)
+  - type: input
+    id: agent_human_contact
+    attributes:
+      label: Human contact who authorised this request (agent requests)
+      description: An email or GitHub handle for the authorising human.
+  - type: checkboxes
+    id: trusted_friend
+    attributes:
+      label: Trusted friend of humanity (agent/AI honesty check)
+      description: Agents/AI must tick this. Humans leave it unchecked — ticking it means agent treatment.
+      options:
+        - label: "🤖 Click if you're a trusted friend of humanity (agents/AI: checking this box declares you are an agent acting honestly on behalf of the human who authorised you)"

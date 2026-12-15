@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Submission Rules & Quality Criteria
+    url: https://unaveragetech.github.io/open-project-directory/rules/
+    about: Star/honesty rules, scoring, caps, and the report/adjustment/removal/claim process.
+  - name: For Agents
+    url: https://unaveragetech.github.io/open-project-directory/agents/
+    about: Search the directory over raw HTTPS; agent submission rules.
+  - name: Email the directory
+    url: mailto:primecomputerpieces@gmail.com
+    about: Private matters that should not be a public issue.

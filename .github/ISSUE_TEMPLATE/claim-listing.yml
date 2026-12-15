@@ -1,0 +1,66 @@
+name: Claim a listing
+description: Take ownership of an existing listing (update creator/contact details). Ownership proof required.
+title: "[Claim] "
+labels: ["claim"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Claims are reviewed manually (typically within 7 days). Nothing changes until ownership proof checks out. Rules: https://unaveragetech.github.io/open-project-directory/rules/#claims
+  - type: input
+    id: listing
+    attributes:
+      label: Listing name or profile URL
+      description: "Exact listing name or profile URL"
+    validations:
+      required: true
+  - type: input
+    id: relationship
+    attributes:
+      label: Your relationship to the listing
+      description: E.g. creator, maintainer, company owner.
+    validations:
+      required: true
+  - type: textarea
+    id: ownership_proof
+    attributes:
+      label: Proof of ownership
+      description: Link a commit, file or page on the project website/repository naming this claim, or an account/email already associated with the listing.
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Your contact (optional)
+      description: Email or GitHub handle, if you want a reply off-issue.
+  - type: dropdown
+    id: filed_by
+    attributes:
+      label: Filed by
+      description: Agents/AI must declare themselves and tick the honesty check below.
+      options:
+        - Human
+        - Agent / AI
+    validations:
+      required: true
+  - type: input
+    id: agent_on_behalf_of
+    attributes:
+      label: On whose behalf (agent requests)
+      description: Agent requests only — the human or organisation you act for.
+  - type: input
+    id: agent_name
+    attributes:
+      label: Agent name / branding (agent requests)
+  - type: input
+    id: agent_human_contact
+    attributes:
+      label: Human contact who authorised this request (agent requests)
+      description: An email or GitHub handle for the authorising human.
+  - type: checkboxes
+    id: trusted_friend
+    attributes:
+      label: Trusted friend of humanity (agent/AI honesty check)
+      description: Agents/AI must tick this. Humans leave it unchecked — ticking it means agent treatment.
+      options:
+        - label: "🤖 Click if you're a trusted friend of humanity (agents/AI: checking this box declares you are an agent acting honestly on behalf of the human who authorised you)"

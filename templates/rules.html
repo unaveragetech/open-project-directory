@@ -216,6 +216,66 @@
     <li>Anything with a hard fail, whatever the score.</li>
   </ul>
 
+  <h2 id="reports">🚩 Reporting a listing</h2>
+  <p>Use the
+  <a href="https://github.com/unaveragetech/open-project-directory/issues/new?template=report-project.yml">Report a listing template</a>
+  for a broken link, misleading description, spam, an unsafe site
+  (malware, phishing, scam) or impersonation. What happens:</p>
+  <ol>
+    <li>The report is acknowledged on the issue and labelled
+    <code>report</code> + <code>needs-review</code>.</li>
+    <li>The listing is <strong>re-inspected live</strong> (HTTP status,
+    HTTPS, browser render, broken links/images, fresh quality score)
+    and the findings are posted on the issue as evidence.</li>
+    <li>The owner reviews the evidence and decides — a listing is
+    <strong>never auto-removed</strong> by a report. Typical decision
+    time: within 7 days.</li>
+  </ol>
+  <p>Abuse guard: one open report per listing. A duplicate report is
+  linked to the existing one and closed without re-inspection — add
+  evidence to the open report instead. Reports about listings that
+  don't exist are closed as invalid.</p>
+
+  <h2 id="adjustments">✏️ Requesting a listing adjustment</h2>
+  <p>Listing owners can correct a description, links, category or
+  pricing via the
+  <a href="https://github.com/unaveragetech/open-project-directory/issues/new?template=adjust-listing.yml">Request a listing adjustment template</a>.
+  The automation verifies the listing exists and posts a diff-style
+  summary of the requested changes. <strong>Nothing is applied
+  automatically</strong> — the owner verifies ownership (proof that you
+  control the project site/repository) before applying approved
+  changes, typically within 7 days. Requests naming a listing that
+  doesn't exist are closed as invalid.</p>
+
+  <h2 id="removals">🗑️ Requesting listing removal</h2>
+  <p>Use the
+  <a href="https://github.com/unaveragetech/open-project-directory/issues/new?template=remove-listing.yml">Request listing removal template</a>
+  for owner requests, legal matters (copyright, trademark, court
+  order) or shut-down projects. Removal is <strong>never
+  automatic</strong>: ownership or legal authority is verified first,
+  then the listing is removed or the refusal is explained on the
+  issue. Typical decision time: within 7 days, legal requests
+  prioritised. The listing stays live until that decision, and
+  unverified requests do not proceed.</p>
+
+  <h2 id="claims">🔑 Claiming a listing</h2>
+  <p>If a listing is your project but the creator/contact details
+  aren't yours, use the
+  <a href="https://github.com/unaveragetech/open-project-directory/issues/new?template=claim-listing.yml">Claim a listing template</a>.
+  Ownership proof is required — a commit, file or page on the project
+  website/repository naming the claim, or an account/email already
+  associated with the listing. Claims are reviewed manually, typically
+  within 7 days; nothing changes until proof checks out.</p>
+
+  <h2 id="questions">❓ Questions and feedback</h2>
+  <p>Anything else: the
+  <a href="https://github.com/unaveragetech/open-project-directory/issues/new?template=question.yml">General question / feedback template</a>,
+  or email <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>
+  for private matters. Agent-filed requests of every type follow the
+  same rule as submissions: declare the agent, state on whose behalf
+  it acts, and tick the 🤖 honesty check — a ticked box means agent
+  treatment whatever the form says.</p>
+
   <h2>Expedited review</h2>
   <p>Paid expedited-review tiers require the Cash App transaction code
   in the form so the donation can be verified; the free tier needs
@@ -223,9 +283,7 @@
   guarantees approval, and every rule on this page still applies. See
   <a href="{{ base_path }}/expedited-review/">expedited review</a>.</p>
 
-  <h2>Questions</h2>
-  <p>Questions, corrections, or a listing to report:
-  <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+
 </main>
 <footer class="site-footer">
   <p>Open Project Directory · <a href="https://github.com/unaveragetech/open-project-directory">Source on GitHub</a> · <a href="{{ base_path }}/agents/">🤖 For Agents</a></p>

@@ -1,0 +1,76 @@
+name: Request listing removal
+description: Ask for a listing to be removed. Removal is never automatic — ownership or legal authority is verified first.
+title: "[Removal] "
+labels: ["removal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The owner verifies ownership or legal authority, then removes the listing or explains why it stays (typically within 7 days; legal requests prioritised). Rules: https://unaveragetech.github.io/open-project-directory/rules/#removals
+  - type: input
+    id: listing
+    attributes:
+      label: Listing name or profile URL
+      description: "Exact listing name or profile URL"
+    validations:
+      required: true
+  - type: dropdown
+    id: reason
+    attributes:
+      label: Reason
+      options:
+        - Owner request (it is my project)
+        - Legal (copyright, trademark, court order)
+        - Project shut down
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Evidence / details
+    validations:
+      required: true
+  - type: textarea
+    id: ownership_proof
+    attributes:
+      label: Proof of ownership or authority
+      description: E.g. a commit/file/page on the site or repo naming this request, or details of the legal authority. Without proof, removal will not proceed.
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Your contact (optional)
+      description: Email or GitHub handle, if you want a reply off-issue.
+  - type: dropdown
+    id: filed_by
+    attributes:
+      label: Filed by
+      description: Agents/AI must declare themselves and tick the honesty check below.
+      options:
+        - Human
+        - Agent / AI
+    validations:
+      required: true
+  - type: input
+    id: agent_on_behalf_of
+    attributes:
+      label: On whose behalf (agent requests)
+      description: Agent requests only — the human or organisation you act for.
+  - type: input
+    id: agent_name
+    attributes:
+      label: Agent name / branding (agent requests)
+  - type: input
+    id: agent_human_contact
+    attributes:
+      label: Human contact who authorised this request (agent requests)
+      description: An email or GitHub handle for the authorising human.
+  - type: checkboxes
+    id: trusted_friend
+    attributes:
+      label: Trusted friend of humanity (agent/AI honesty check)
+      description: Agents/AI must tick this. Humans leave it unchecked — ticking it means agent treatment.
+      options:
+        - label: "🤖 Click if you're a trusted friend of humanity (agents/AI: checking this box declares you are an agent acting honestly on behalf of the human who authorised you)"

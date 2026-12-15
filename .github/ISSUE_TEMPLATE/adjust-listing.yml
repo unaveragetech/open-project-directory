@@ -1,0 +1,90 @@
+name: Request a listing adjustment
+description: Owner correction to a listing — description, links, category or pricing. Nothing is applied without owner approval.
+title: "[Adjustment] "
+labels: ["adjustment"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Fill in only the fields that should change. You will get a diff-style summary on the issue; the owner verifies ownership before applying anything (typically within 7 days). Rules: https://unaveragetech.github.io/open-project-directory/rules/#adjustments
+  - type: input
+    id: listing
+    attributes:
+      label: Listing name or profile URL
+      description: "Exact listing name or profile URL"
+    validations:
+      required: true
+  - type: textarea
+    id: change_summary
+    attributes:
+      label: What should change
+    validations:
+      required: true
+  - type: textarea
+    id: new_description
+    attributes:
+      label: New description (optional)
+  - type: input
+    id: new_website
+    attributes:
+      label: New website URL (optional)
+  - type: input
+    id: new_documentation
+    attributes:
+      label: New documentation URL (optional)
+  - type: input
+    id: new_repository
+    attributes:
+      label: New repository URL (optional)
+  - type: input
+    id: new_category
+    attributes:
+      label: New category (optional)
+  - type: input
+    id: new_pricing
+    attributes:
+      label: New pricing (optional)
+      description: One of free, open-source-free, freemium, paid, subscription.
+  - type: textarea
+    id: ownership_proof
+    attributes:
+      label: Proof of ownership
+      description: Show you control the project — e.g. a commit/file/page on the site or repo naming this request, or an account already associated with the listing.
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Your contact (optional)
+      description: Email or GitHub handle, if you want a reply off-issue.
+  - type: dropdown
+    id: filed_by
+    attributes:
+      label: Filed by
+      description: Agents/AI must declare themselves and tick the honesty check below.
+      options:
+        - Human
+        - Agent / AI
+    validations:
+      required: true
+  - type: input
+    id: agent_on_behalf_of
+    attributes:
+      label: On whose behalf (agent requests)
+      description: Agent requests only — the human or organisation you act for.
+  - type: input
+    id: agent_name
+    attributes:
+      label: Agent name / branding (agent requests)
+  - type: input
+    id: agent_human_contact
+    attributes:
+      label: Human contact who authorised this request (agent requests)
+      description: An email or GitHub handle for the authorising human.
+  - type: checkboxes
+    id: trusted_friend
+    attributes:
+      label: Trusted friend of humanity (agent/AI honesty check)
+      description: Agents/AI must tick this. Humans leave it unchecked — ticking it means agent treatment.
+      options:
+        - label: "🤖 Click if you're a trusted friend of humanity (agents/AI: checking this box declares you are an agent acting honestly on behalf of the human who authorised you)"

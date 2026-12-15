@@ -1,0 +1,38 @@
+name: Directory operations
+# Handles report / adjustment / removal / claim / question issues filed
+# through the issue templates. Conservative by design (see
+# src/pipeline/ops_issue.py): reports get a live re-inspection comment,
+# adjustments a diff summary, removals/claims an acknowledgement — but
+# nothing is removed, changed or transferred without owner review.
+# Runs on issue creation only, so edits never re-trigger comments.
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: "directory-operations"
+  cancel-in-progress: false
+jobs:
+  ops:
+    if: >-
+      startsWith(github.event.issue.title, '[Report]') ||
+      startsWith(github.event.issue.title, '[Adjustment]') ||
+      startsWith(github.event.issue.title, '[Removal]') ||
+      startsWith(github.event.issue.title, '[Claim]') ||
+      startsWith(github.event.issue.title, '[Question]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Handle operations issue
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python -m src.pipeline.ops_issue \
+            --issue-number "${{ github.event.issue.number }}"

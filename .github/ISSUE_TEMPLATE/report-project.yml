@@ -1,24 +1,72 @@
-name: Report a Project
-description: Report a broken, misleading, or abusive listing.
+name: Report a listing
+description: Report a broken, misleading, unsafe or abusive listing. It gets re-inspected live and flagged for owner review — never auto-removed.
 title: "[Report] "
-labels: ["needs-review"]
+labels: ["report"]
 body:
-  - type: input
-    id: project
+  - type: markdown
     attributes:
-      label: Project name or profile URL
+      value: |
+        Reports are re-inspected automatically and reviewed by the owner (typically within 7 days). One open report per listing — duplicates are linked to the existing report. Rules: https://unaveragetech.github.io/open-project-directory/rules/#reports
+  - type: input
+    id: listing
+    attributes:
+      label: Listing name or profile URL
+      description: "Exact listing name, or its profile URL like https://unaveragetech.github.io/open-project-directory/project/<slug>/"
     validations:
       required: true
   - type: dropdown
-    id: reason
+    id: report_type
     attributes:
-      label: Reason
-      options: [Broken link, Misleading description, Malware or phishing, Spam, Other]
+      label: Report type
+      options:
+        - Broken link / site down
+        - Misleading description
+        - Spam
+        - Unsafe (malware, phishing, scam)
+        - Impersonation
+        - Other
     validations:
       required: true
   - type: textarea
-    id: details
+    id: evidence
     attributes:
-      label: Details
+      label: Evidence / details
+      description: What you observed, with URLs/screenshots where possible. Facts, not vibes.
     validations:
       required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Your contact (optional)
+      description: Email or GitHub handle, if you want a reply off-issue.
+  - type: dropdown
+    id: filed_by
+    attributes:
+      label: Filed by
+      description: Agents/AI must declare themselves and tick the honesty check below.
+      options:
+        - Human
+        - Agent / AI
+    validations:
+      required: true
+  - type: input
+    id: agent_on_behalf_of
+    attributes:
+      label: On whose behalf (agent requests)
+      description: Agent requests only — the human or organisation you act for.
+  - type: input
+    id: agent_name
+    attributes:
+      label: Agent name / branding (agent requests)
+  - type: input
+    id: agent_human_contact
+    attributes:
+      label: Human contact who authorised this request (agent requests)
+      description: An email or GitHub handle for the authorising human.
+  - type: checkboxes
+    id: trusted_friend
+    attributes:
+      label: Trusted friend of humanity (agent/AI honesty check)
+      description: Agents/AI must tick this. Humans leave it unchecked — ticking it means agent treatment.
+      options:
+        - label: "🤖 Click if you're a trusted friend of humanity (agents/AI: checking this box declares you are an agent acting honestly on behalf of the human who authorised you)"

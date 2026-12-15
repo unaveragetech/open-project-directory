@@ -43,6 +43,31 @@ FIELD_MAP = {
     "trusted friend of humanity (agent/ai honesty check)":
         "trusted_friend",
     "trusted friend of humanity": "trusted_friend",
+    # Directory-operations forms (report / adjustment / removal / claim /
+    # question). Headings are shared across those templates.
+    "listing name or profile url": "listing",
+    "project name or profile url": "listing",
+    "report type": "report_type",
+    "reason": "reason",
+    "evidence / details": "details",
+    "details": "details",
+    "what should change": "change_summary",
+    "new description (optional)": "new_description",
+    "new website url (optional)": "new_website",
+    "new documentation url (optional)": "new_documentation",
+    "new repository url (optional)": "new_repository",
+    "new category (optional)": "new_category",
+    "new pricing (optional)": "new_pricing",
+    "proof of ownership": "ownership_proof",
+    "proof of ownership or authority": "ownership_proof",
+    "your relationship to the listing": "relationship",
+    "question / feedback": "details",
+    "filed by": "submitted_by",
+    "on whose behalf (agent requests)": "agent_on_behalf_of",
+    "agent name / branding (agent requests)": "agent_name",
+    "human contact who authorised this request (agent requests)":
+        "agent_human_contact",
+    "your contact (optional)": "contact",
 }
 
 HEADING_RE = re.compile(r"^###\s+(.+?)\s*$", re.MULTILINE)
