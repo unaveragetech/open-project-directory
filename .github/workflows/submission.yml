@@ -13,7 +13,7 @@ name: Submission pipeline
 #        publishing workflow), then post the live profile URL, label
 #        `published`, and close the issue
 #      - manual review (70-84): label `needs-review`, issue stays open
-#      - request corrections (50-69) / reject (<50) / hard fail: detailed
+#      - request corrections (60-69) / reject (<60) / hard fail: detailed
 #        denial comment, label `failed`, close the issue
 #      - duplicate (already in data/projects.json): already-listed
 #        comment with the live URL, label `published`, close — no

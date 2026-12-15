@@ -64,7 +64,7 @@ def inspect_in_browser(url, screenshot_path=None, timeout_ms=30000):
         "url": url, "rendered": False, "console_errors": [],
         "broken_images": [], "broken_links": [], "empty_page": False,
         "placeholder": False, "title": None, "screenshot": screenshot_path,
-        "mobile_ok": False, "errors": [],
+        "mobile_ok": False, "errors": [], "body_words": 0,
         "bot_challenge": False, "http_content_words": 0,
     }
     safe, reason = check_url_safe(url)
@@ -105,6 +105,7 @@ def inspect_in_browser(url, screenshot_path=None, timeout_ms=30000):
                     "browser was shown a bot-check page; content verified "
                     "from the plain HTTP fetch instead")
             result["rendered"] = bool(response and response.ok and len(body_text) > 50)
+            result["body_words"] = len(body_text.split())
             lowered = body_text.lower()
             result["placeholder"] = any(m in lowered for m in PLACEHOLDER_MARKERS)
             result["empty_page"] = len(body_text) < 50

@@ -12,8 +12,8 @@ weights:
 thresholds:
   auto_approve: 85
   manual_review: 70
-  request_corrections: 50
-  # below 50: reject / quarantine
+  request_corrections: 60
+  # below 60: reject / quarantine
 
 # Hard overrides: any of these blocks publication regardless of score.
 hard_fail_checks:

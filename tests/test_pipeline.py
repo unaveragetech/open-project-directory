@@ -116,6 +116,12 @@ freemium
 def _http_ok():
     return {"http_status": 200, "dns_ok": True, "https_ok": True,
             "final_url": "https://widgetforge.dev", "tls_version": "TLSv1.3",
+            "security_headers": {
+                "content-security-policy": "default-src 'self'",
+                "strict-transport-security": "max-age=31536000",
+                "x-content-type-options": "nosniff",
+                "x-frame-options": "DENY",
+                "referrer-policy": "no-referrer"},
             "missing_security_headers": [], "robots_txt": True,
             "sitemap": True, "errors": []}
 
@@ -123,7 +129,8 @@ def _http_ok():
 def _browser_ok():
     return {"rendered": True, "empty_page": False, "placeholder": False,
             "title": "Example", "console_errors": [], "broken_images": [],
-            "broken_links": [], "mobile_ok": True, "errors": []}
+            "broken_links": [], "mobile_ok": True, "body_words": 1200,
+            "errors": []}
 
 
 def _docs_ok():
@@ -139,16 +146,18 @@ def _fake_inspect(decision_target="perfect"):
         if decision_target == "perfect":
             http, browser, docs = _http_ok(), _browser_ok(), _docs_ok()
         elif decision_target == "manual_review":
-            # Docs missing -> 77.5, manual review.
+            # Docs missing + console error -> 80.75, manual review.
             http, browser, docs = _http_ok(), _browser_ok(), \
                 {"documentation": None, "errors": []}
             browser = dict(browser, console_errors=["boom"])
         elif decision_target == "corrections":
-            # Site up but renders nothing, no docs -> 50.0, request corrections.
+            # Site renders but is a placeholder page, no docs -> 63.75,
+            # request corrections.
             http, browser, docs = _http_ok(), \
-                {"rendered": False, "empty_page": True, "placeholder": False,
-                 "title": None, "console_errors": [], "broken_images": [],
-                 "broken_links": [], "mobile_ok": False, "errors": []}, \
+                {"rendered": True, "empty_page": False, "placeholder": True,
+                 "title": "Coming soon", "console_errors": [],
+                 "broken_images": [], "broken_links": [],
+                 "mobile_ok": True, "body_words": 30, "errors": []}, \
                 {"documentation": None, "errors": []}
         elif decision_target == "bad":
             http = {"http_status": None, "dns_ok": False, "https_ok": False,
@@ -213,7 +222,8 @@ def test_inspection_comment_has_score_table_band_and_findings():
                               "creator": "c",
                               "documentation": "https://docs.widgetforge.dev",
                               "repository": "https://github.com/e/p",
-                              "pricing": "free"})
+                              "pricing": "free",
+                              "contact": "team@widgetforge.dev"})
     comment = build_inspection_comment(submission, _http_ok(), _browser_ok(),
                                        _docs_ok(), score)
     assert "100" in comment

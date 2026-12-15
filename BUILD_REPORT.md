@@ -22,8 +22,8 @@ A complete working repository implementing the outline (§1–§14):
   `documentation.py` (BeautifulSoup extraction, every item tied to a
   source URL), `scoring.py` (weights Website 20 / Security-HTTPS 15 /
   Content 20 / Documentation 15 / Functionality 15 / Metadata 10 /
-  Trust 5 = 100; bands 85+ auto-approve, 70–84 manual review, 50–69
-  request corrections, <50 reject; malware/phishing/deceptive-redirect/
+  Trust 5 = 100; bands 85+ auto-approve, 70–84 manual review, 60–69
+  request corrections, <60 reject; malware/phishing/deceptive-redirect/
   dangerous-download hard-fails override the score).
 - **Security** — `src/inspection/security_inspector.py`: SSRF guards
   blocking localhost, private ranges, link-local and cloud-metadata

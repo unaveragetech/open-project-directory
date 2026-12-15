@@ -64,7 +64,7 @@ flowchart LR
     D --> E{Decision}
     E -->|85+| F[Publish & close as published]
     E -->|70–84| G[Manual review]
-    E -->|50–69 / below 50| H[Deny with reasons & close as failed]
+    E -->|60–69 / below 60| H[Deny with reasons & close as failed]
 ```
 
 1. **Issue Listener** — a new issue is validated against the template.
@@ -103,7 +103,7 @@ workflows still work unchanged.
 | **Total** | **100** |
 
 Decisions: **85–100** automatic approval · **70–84** approval with warnings /
-manual review · **50–69** request corrections · **below 50** reject or
+manual review · **60–69** request corrections · **below 60** reject or
 quarantine. Malware, phishing, deceptive redirects, or dangerous downloads
 prevent publication regardless of score. A passing score is a technical
 quality signal, not an absolute guarantee that a service is trustworthy.

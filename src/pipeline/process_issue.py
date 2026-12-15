@@ -19,7 +19,7 @@ logic:
        workflow), and runs the ``finalize`` phase, which posts the live
        profile URL, labels the issue ``published`` and closes it
      - manual review (70-84): label ``needs-review``, issue stays OPEN
-     - request corrections (50-69) / reject (<50) / hard fail: detailed
+     - request corrections (60-69) / reject (<60) / hard fail: detailed
        denial comment, label ``failed``, issue CLOSED
      - duplicate: already-listed comment with the live URL, label
        ``published``, issue CLOSED — never a duplicate entry
@@ -61,8 +61,8 @@ CONTACT_EMAIL = "primecomputerpieces@gmail.com"
 DECISION_BANDS = {
     "auto_approve": "85–100 · automatic approval",
     "manual_review": "70–84 · approval with warnings / manual review",
-    "request_corrections": "50–69 · request corrections",
-    "reject": "below 50 · reject / quarantine",
+    "request_corrections": "60–69 · request corrections",
+    "reject": "below 60 · reject / quarantine",
 }
 
 # outcome -> (label to add, close the issue?, publish the project?)
@@ -288,6 +288,14 @@ def build_inspection_comment(submission, http_result, browser_result,
     for err in doc_result.get("errors") or []:
         lines.append(f"- Documentation error: {err}")
     hard_fails = score_result.get("hard_fails") or []
+    caps = score_result.get("caps_applied") or []
+    if caps:
+        lines += ["", "### Score caps applied", ""]
+        lines += [f"- {cap}" for cap in caps]
+        if score_result.get("uncapped_score") is not None:
+            lines.append(
+                f"- Uncapped score would have been "
+                f"{score_result['uncapped_score']:.2f}/100.")
     if hard_fails:
         lines += [
             "",
@@ -797,6 +805,7 @@ def run_pipeline(issue_number, issue_body, data_path, client,
         f"Quality score {score_result['score']:.2f}/100 is in the "
         f"{band_text(decision)} band, below the 85-point bar for "
         "automatic approval.")
+    reasons += [f"Score {cap}." for cap in score_result.get("caps_applied") or []]
     if not (http_result or {}).get("dns_ok"):
         reasons.append("The website's DNS did not resolve.")
     if (http_result or {}).get("http_status") not in (200, None):
@@ -817,7 +826,7 @@ def run_pipeline(issue_number, issue_body, data_path, client,
                            "empty, placeholder or “coming soon” page.")
     if score_result["components"].get("metadata_completeness", 0) < 1.0:
         corrections.append("Fill in the optional submission fields "
-                           "(documentation, repository, pricing).")
+                           "(documentation, repository, pricing, contact).")
     client.comment_issue(
         issue_number,
         build_denied_comment(submission, score_result, reasons, corrections))
