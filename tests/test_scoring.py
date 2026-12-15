@@ -122,7 +122,7 @@ def test_bot_challenge_uses_http_content():
     # auto-approving as it did under binary scoring.
     assert result["components"]["content_quality"] == 0.6
     assert result["components"]["functionality"] == 0.5
-    assert result["score"] == 79.6
+    assert result["score"] == 80.2
     assert result["decision"] == "manual_review"
 
 
@@ -141,7 +141,11 @@ def test_clickless_browser_lab_rejected():
                 "referrer-policy"]}
     browser = {"rendered": True, "empty_page": False, "placeholder": False,
                "console_errors": [], "body_words": 120, "mobile_ok": True,
-               "broken_images": [], "broken_links": []}
+               "broken_images": [], "broken_links": [],
+               # A keyboard-navigation demo: a handful of controls, no
+               # media — interactive tier 0.4, same as its word tier.
+               "interactive_elements": 5, "media_elements": 0,
+               "meta_security": []}
     docs = {"documentation": None, "errors": []}
     meta = {"name": "Clickless Browser Lab",
             "website": "https://example.dev/clickless-browser-lab/",
@@ -149,11 +153,11 @@ def test_clickless_browser_lab_rejected():
             "category": ["Developer Tools"], "creator": "Someone",
             "pricing": "free"}
     result = score_inspection(http, browser, docs, meta)
-    assert result["components"]["security_https"] == 0.6
+    assert result["components"]["security_https"] == 0.7
     assert result["components"]["content_quality"] == 0.4
     assert result["components"]["documentation"] == 0.0
     assert result["components"]["metadata_completeness"] == 0.62
-    assert result["uncapped_score"] == 63.25
+    assert result["uncapped_score"] == 64.75
     assert result["score"] == 59
     assert result["score"] < 60
     assert result["decision"] == "reject"
@@ -161,23 +165,52 @@ def test_clickless_browser_lab_rejected():
 
 
 def test_security_headers_grading():
-    def security(http):
-        return score_inspection(http, {}, {}, {})["components"]["security_https"]
+    def security(http, browser=None):
+        return score_inspection(http, browser or {}, {},
+                                {})["components"]["security_https"]
     base = {"http_status": 200, "dns_ok": True, "https_ok": True}
+    # HTTPS alone earns 0.7; policies add up to 0.3 (Pages-friendly).
     assert security({**base, "security_headers": {},
-                     "missing_security_headers": ["a", "b", "c", "d", "e"]}) == 0.6
+                     "missing_security_headers": ["a", "b", "c", "d", "e"]}) == 0.7
     assert security({**base, "security_headers": dict(ALL_HEADERS),
                      "missing_security_headers": []}) == 1.0
     two = dict(list(ALL_HEADERS.items())[:2])
     assert security({**base, "security_headers": two,
-                     "missing_security_headers": ["a", "b", "c"]}) == 0.76
+                     "missing_security_headers": ["a", "b", "c"]}) == 0.82
     # Missing list alone is enough to derive the present count.
     assert security({**base, "missing_security_headers": []}) == 1.0
+    # HSTS only (the GitHub Pages default): 0.7 + 0.3/5.
+    assert security({**base,
+                     "security_headers": {"strict-transport-security": "x"},
+                     "missing_security_headers": [
+                         "content-security-policy", "x-content-type-options",
+                         "x-frame-options", "referrer-policy"]}) == 0.76
     # No HTTPS: a 200 over plain HTTP caps at 0.3, failure scores 0.
     assert security({"http_status": 200, "dns_ok": True,
                      "https_ok": False}) == 0.3
     assert security({"http_status": None, "dns_ok": False,
                      "https_ok": False}) == 0.0
+
+
+def test_meta_security_policies_count():
+    def security(http, browser):
+        return score_inspection(http, browser, {},
+                                {})["components"]["security_https"]
+    base = {"http_status": 200, "dns_ok": True, "https_ok": True,
+            "security_headers": {"strict-transport-security": "x"},
+            "missing_security_headers": [
+                "content-security-policy", "x-content-type-options",
+                "x-frame-options", "referrer-policy"]}
+    # Meta CSP + referrer on top of HSTS: 3 of 5 policies present.
+    browser = {"meta_security": ["content-security-policy",
+                                 "referrer-policy"]}
+    assert security(base, browser) == 0.88
+    # Meta duplicating an existing header does not double-count.
+    browser = {"meta_security": ["strict-transport-security"]}
+    assert security(base, browser) == 0.76
+    # Unknown meta names earn nothing.
+    browser = {"meta_security": ["x-made-up-policy"]}
+    assert security(base, browser) == 0.76
 
 
 def test_content_word_tiers():
@@ -261,3 +294,91 @@ def test_browser_inspector_records_body_words():
         "src", "inspection", "browser_inspector.py").read_text()
     assert '"body_words"' in src
     assert 'len(body_text.split())' in src
+
+
+def test_browser_inspector_records_element_evidence():
+    import pathlib
+    src = pathlib.Path(__file__).parent.parent.joinpath(
+        "src", "inspection", "browser_inspector.py").read_text()
+    assert '"interactive_elements"' in src
+    assert '"media_elements"' in src
+    assert '"meta_security"' in src
+    assert "button, input, select, textarea" in src
+    assert "canvas, video, iframe, embed" in src
+
+
+# --- app/Pages recalibration ---------------------------------------------
+
+def test_interactive_content_tiers():
+    def content(browser):
+        return score_inspection({}, browser, {}, {})["components"]["content_quality"]
+    clean = {"rendered": True, "empty_page": False, "placeholder": False,
+             "body_words": 30}  # word tier 0.2 throughout
+    assert content({**clean, "interactive_elements": 2}) == 0.2
+    assert content({**clean, "interactive_elements": 3}) == 0.4
+    assert content({**clean, "interactive_elements": 9}) == 0.4
+    assert content({**clean, "interactive_elements": 10}) == 0.6
+    assert content({**clean, "interactive_elements": 24}) == 0.6
+    assert content({**clean, "interactive_elements": 25}) == 0.8
+    # Media elements count toward the same tier.
+    assert content({**clean, "media_elements": 8}) == 0.4
+    assert content({**clean, "interactive_elements": 20,
+                    "media_elements": 5}) == 0.8
+    # Interactivity alone never earns full credit.
+    assert content({**clean, "interactive_elements": 500}) == 0.8
+    # Words still win when they score higher (max, not sum).
+    assert content({**clean, "body_words": 1200,
+                    "interactive_elements": 30}) == 1.0
+    assert content({**clean, "body_words": 500,
+                    "interactive_elements": 5}) == 0.8
+    # Empty/placeholder/not-rendered still earns nothing.
+    assert content({**clean, "empty_page": True,
+                    "interactive_elements": 50}) == 0.0
+    assert content({"rendered": False, "interactive_elements": 50}) == 0.0
+    # Bot challenge: words only, element evidence ignored.
+    assert content({"bot_challenge": True, "http_content_words": 120,
+                    "interactive_elements": 50}) == 0.4
+
+
+def _pages_http():
+    # GitHub Pages: HTTPS + HSTS only, no custom headers possible.
+    return {"http_status": 200, "dns_ok": True, "https_ok": True,
+            "security_headers": {"strict-transport-security": "max-age=31536000"},
+            "missing_security_headers": [
+                "content-security-policy", "x-content-type-options",
+                "x-frame-options", "referrer-policy"]}
+
+
+def test_frontline_audit_like_fixture_auto_approves():
+    # Real app on GitHub Pages: thin visible prose, deep controls,
+    # 2,760-word docs. Scored 83.2 manual-review before recalibration.
+    browser = {"rendered": True, "empty_page": False, "placeholder": False,
+               "console_errors": [], "body_words": 120, "mobile_ok": True,
+               "broken_images": [], "broken_links": [],
+               "interactive_elements": 30, "media_elements": 0,
+               "meta_security": []}
+    docs = {"documentation": {"word_count": 2760}}
+    result = score_inspection(_pages_http(), browser, docs, _meta())
+    assert result["components"]["security_https"] == 0.76
+    assert result["components"]["content_quality"] == 0.8
+    assert result["score"] == 92.4
+    assert result["score"] >= 85
+    assert result["decision"] == "auto_approve"
+
+
+def test_media_showcase_like_fixture_manual_review():
+    # Showcase page: little prose, some media, docs just under the
+    # 200-word full-credit line. Was 71.7 before recalibration.
+    browser = {"rendered": True, "empty_page": False, "placeholder": False,
+               "console_errors": [], "body_words": 40, "mobile_ok": True,
+               "broken_images": [], "broken_links": [],
+               "interactive_elements": 0, "media_elements": 8,
+               "meta_security": []}
+    docs = {"documentation": {"word_count": 176}}
+    result = score_inspection(_pages_http(), browser, docs, _meta())
+    assert result["components"]["security_https"] == 0.76
+    assert result["components"]["content_quality"] == 0.4
+    assert result["components"]["documentation"] == 0.5
+    assert result["score"] == 76.9
+    assert 70 <= result["score"] <= 84
+    assert result["decision"] == "manual_review"

@@ -2,10 +2,13 @@
 
 Weights (config/quality_rules.yml): website 20, security/HTTPS 15,
 content 20, documentation 15, functionality 15, metadata 10, trust 5.
-Components are graded, not binary: security credits the five security
-headers, content scales with visible body words, functionality is a
-sum of render/console/mobile/broken-asset sub-checks, and metadata
-splits required vs optional fields. Caps: no documentation URL and no
+Components are graded, not binary: security credits HTTPS plus the
+five security headers (HTTP header or meta-tag equivalent, so hosts
+like GitHub Pages that cannot set headers are not structurally
+penalised), content scales with visible body words or interactive/
+media element depth (app and showcase pages carry little prose),
+functionality is a sum of render/console/mobile/broken-asset
+sub-checks, and metadata splits required vs optional fields. Caps: no documentation URL and no
 repository URL caps the total at 69; additionally no contact caps it
 at 59. Bands: 85+ auto-approve, 70–84 manual review, 60–69 request
 corrections, <60 reject/quarantine. Hard fails (malware, phishing,
@@ -31,6 +34,10 @@ HARD_FAILS = {
 }
 
 SECURITY_HEADER_COUNT = 5
+SECURITY_HEADERS = {
+    "content-security-policy", "strict-transport-security",
+    "x-content-type-options", "x-frame-options", "referrer-policy",
+}
 
 
 def decision_for_score(score):
@@ -43,27 +50,42 @@ def decision_for_score(score):
     return "reject"
 
 
-def _security_headers_present(http_result):
-    """How many of the five security headers were present (0–5)."""
+def _security_headers_present(http_result, browser_result=None):
+    """How many of the five security policies were present (0–5).
+
+    A policy counts whether it arrived as an HTTP header or as a
+    meta-tag equivalent recorded by the browser inspector — hosts
+    like GitHub Pages cannot set custom headers, so meta policies
+    are their only route to this credit.
+    """
+    browser_result = browser_result or {}
+    meta = {str(m).strip().lower()
+            for m in browser_result.get("meta_security") or []}
+    meta &= SECURITY_HEADERS
     present = http_result.get("security_headers")
     if isinstance(present, dict) and present:
-        return min(SECURITY_HEADER_COUNT, len(present))
+        names = {str(k).strip().lower() for k in present} & SECURITY_HEADERS
+        return min(SECURITY_HEADER_COUNT, len(names | meta))
     missing = http_result.get("missing_security_headers")
     if isinstance(missing, list):
-        return max(0, SECURITY_HEADER_COUNT - len(missing))
-    if isinstance(present, dict):
-        return 0
-    return 0
+        missing_names = {str(m).strip().lower() for m in missing}
+        present_names = SECURITY_HEADERS - missing_names
+        count = len(present_names | meta)
+        # The missing list also bounds the count (meta policies can
+        # cover a missing header, nothing else can).
+        cap = SECURITY_HEADER_COUNT - len(missing_names - meta)
+        return max(0, min(SECURITY_HEADER_COUNT, count, cap))
+    return len(meta)
 
 
-def _security_score(http_result):
-    """HTTPS base 0.6 + up to 0.4 for security headers present.
+def _security_score(http_result, browser_result=None):
+    """HTTPS base 0.7 + up to 0.3 for security policies present.
 
     Plain HTTP that at least returns 200 scores 0.3; anything else 0.
     """
     if http_result.get("https_ok"):
-        headers = _security_headers_present(http_result)
-        return 0.6 + 0.4 * (headers / SECURITY_HEADER_COUNT)
+        headers = _security_headers_present(http_result, browser_result)
+        return 0.7 + 0.3 * (headers / SECURITY_HEADER_COUNT)
     if http_result.get("http_status") == 200:
         return 0.3
     return 0.0
@@ -84,6 +106,22 @@ def _content_tier(words):
     return 1.0
 
 
+def _interactive_tier(elements):
+    """Content credit by interactive + media element count.
+
+    App/tool/showcase pages are deep in controls or media rather than
+    prose. Capped at 0.8: interactivity alone never earns full
+    content credit — that still takes real visible depth of words.
+    """
+    if not elements or elements < 3:
+        return 0.0
+    if elements < 10:
+        return 0.4
+    if elements < 25:
+        return 0.6
+    return 0.8
+
+
 def _content_score(browser_result):
     # Bot-check pages are not the site: when the browser was shown one,
     # the plain HTTP fetch's word count is the content evidence instead
@@ -94,12 +132,15 @@ def _content_score(browser_result):
             or browser_result.get("empty_page")
             or browser_result.get("placeholder")):
         return 0.0
+    elements = ((browser_result.get("interactive_elements") or 0)
+                + (browser_result.get("media_elements") or 0))
+    interactive = _interactive_tier(elements)
     words = browser_result.get("body_words")
     if words is None:
         # Older inspection results carry no word count; a clean render
         # earns half credit rather than full or nothing.
-        return 0.5
-    return _content_tier(words)
+        return max(0.5, interactive)
+    return max(_content_tier(words), interactive)
 
 
 def _functionality_score(browser_result):
@@ -151,7 +192,7 @@ def score_inspection(http_result, browser_result, doc_result, metadata):
 
     components = {}
     components["website_accessibility"] = 1.0 if http_result.get("http_status") == 200 and http_result.get("dns_ok") else 0.0
-    components["security_https"] = _security_score(http_result)
+    components["security_https"] = _security_score(http_result, browser_result)
     text_len = 0
     if doc_result.get("documentation"):
         text_len = doc_result["documentation"].get("word_count", 0)

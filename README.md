@@ -106,7 +106,11 @@ workflows still work unchanged.
 
 Decisions: **85–100** automatic approval · **70–84** approval with warnings /
 manual review · **60–69** request corrections · **below 60** reject or
-quarantine. Malware, phishing, deceptive redirects, or dangerous downloads
+quarantine. Components are graded: security credits HTTPS plus the five
+security policies (HTTP header or meta-tag equivalent, so GitHub Pages
+sites are not structurally penalised), and content quality credits visible
+words or interactive/media element depth, so app and showcase pages are
+not scored as thin prose. Malware, phishing, deceptive redirects, or dangerous downloads
 prevent publication regardless of score. A passing score is a technical
 quality signal, not an absolute guarantee that a service is trustworthy.
 

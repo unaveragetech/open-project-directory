@@ -114,16 +114,24 @@
       <tr><td>Website accessibility</td><td>20</td>
         <td>Full credit when DNS resolves and the site returns HTTP 200.</td></tr>
       <tr><td>Security / HTTPS</td><td>15</td>
-        <td>Valid HTTPS earns 60% of the component; the remaining 40%
-        scales with how many of the five security headers are present
+        <td>Valid HTTPS earns 70% of the component; the remaining 30%
+        scales with how many of the five security policies are present
         (Content-Security-Policy, Strict-Transport-Security,
         X-Content-Type-Options, X-Frame-Options, Referrer-Policy).
+        A policy counts whether it arrives as an HTTP header or as a
+        meta-tag equivalent — hosts like GitHub Pages cannot set
+        custom headers, so meta policies earn the same credit.
         Plain HTTP that returns 200 earns 30%.</td></tr>
       <tr><td>Content quality</td><td>20</td>
         <td>Scales with visible words on the rendered page: under 50
         words 20%, 50–149 words 40%, 150–399 words 60%, 400–999 words
-        80%, 1000+ words full credit. Empty, placeholder or
-        non-rendering pages score 0.</td></tr>
+        80%, 1000+ words full credit. Interactive app and showcase
+        pages earn credit for element depth instead: 3–9 interactive
+        or media elements (buttons, inputs, selects, text areas,
+        canvas, video, embeds) 40%, 10–24 elements 60%, 25+ elements
+        80% — whichever of words or elements scores higher counts,
+        though full credit still takes real prose depth. Empty,
+        placeholder or non-rendering pages score 0.</td></tr>
       <tr><td>Documentation</td><td>15</td>
         <td>200+ words of real documentation (docs page or README) earns
         full credit; some documentation earns half; none earns 0.</td></tr>
@@ -181,8 +189,8 @@
     what it does, in your own words.</li>
     <li>Website on https, returning 200, rendering real content
     (400+ visible words), no console errors, works on mobile.</li>
-    <li>Security headers set — all five earns the full security
-    component.</li>
+    <li>Security policies set — all five (HTTP headers or meta-tag
+    equivalents) earns the full security component.</li>
     <li>A documentation URL <em>and/or</em> repository URL, each
     different from the website and from each other, with 200+ words of
     real docs.</li>

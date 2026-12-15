@@ -66,6 +66,8 @@ def inspect_in_browser(url, screenshot_path=None, timeout_ms=30000):
         "placeholder": False, "title": None, "screenshot": screenshot_path,
         "mobile_ok": False, "errors": [], "body_words": 0,
         "bot_challenge": False, "http_content_words": 0,
+        "interactive_elements": 0, "media_elements": 0,
+        "meta_security": [],
     }
     safe, reason = check_url_safe(url)
     if not safe:
@@ -106,6 +108,36 @@ def inspect_in_browser(url, screenshot_path=None, timeout_ms=30000):
                     "from the plain HTTP fetch instead")
             result["rendered"] = bool(response and response.ok and len(body_text) > 50)
             result["body_words"] = len(body_text.split())
+            # Interactive/media evidence: app and showcase pages carry
+            # little prose but plenty of controls or media, so scoring
+            # credits element depth alongside visible words. Meta
+            # security policies count toward the security component for
+            # hosts (e.g. GitHub Pages) that cannot set HTTP headers.
+            try:
+                evidence = page.evaluate("""() => {
+                  const count = (sel) => document.querySelectorAll(sel).length;
+                  const meta = [];
+                  const equiv = {};
+                  document.querySelectorAll('meta[http-equiv]').forEach(m => {
+                    equiv[(m.getAttribute('http-equiv') || '').toLowerCase()] = true;
+                  });
+                  if (equiv['content-security-policy']) meta.push('content-security-policy');
+                  if (equiv['x-content-type-options']) meta.push('x-content-type-options');
+                  if (equiv['referrer-policy'] ||
+                      document.querySelector('meta[name="referrer" i]')) {
+                    meta.push('referrer-policy');
+                  }
+                  return {
+                    interactive: count('button, input, select, textarea'),
+                    media: count('canvas, video, iframe, embed'),
+                    meta_security: meta,
+                  };
+                }""")
+                result["interactive_elements"] = int(evidence.get("interactive") or 0)
+                result["media_elements"] = int(evidence.get("media") or 0)
+                result["meta_security"] = list(evidence.get("meta_security") or [])
+            except Exception as exc:  # noqa: BLE001 - evidence only
+                result["errors"].append(f"element evidence failed: {exc}")
             lowered = body_text.lower()
             result["placeholder"] = any(m in lowered for m in PLACEHOLDER_MARKERS)
             result["empty_page"] = len(body_text) < 50
