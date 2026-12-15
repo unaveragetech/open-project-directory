@@ -115,9 +115,35 @@ def test_protocol_smoke():
                     "method": "notifications/initialized"}),
         json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}),
     ]) + "\n"
-    proc = subprocess.run([exe], input=msgs, capture_output=True,
-                          text=True, timeout=30)
-    lines = [json.loads(l) for l in proc.stdout.splitlines() if l.strip()]
+    # Keep stdin open until the tools/list reply arrives: closing it
+    # immediately races the stdio server, which can exit on EOF before
+    # answering (flaky under full-suite load).
+    import select
+    import time
+    proc = subprocess.Popen([exe], stdin=subprocess.PIPE,
+                            stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, text=True)
+    try:
+        proc.stdin.write(msgs)
+        proc.stdin.flush()
+        lines = []
+        deadline = time.time() + 30
+        while time.time() < deadline:
+            ready, _, _ = select.select([proc.stdout], [], [], 1.0)
+            if not ready:
+                if proc.poll() is not None:
+                    break
+                continue
+            line = proc.stdout.readline()
+            if not line:
+                break
+            if line.strip():
+                lines.append(json.loads(line))
+            if any(l.get("id") == 2 for l in lines):
+                break
+    finally:
+        proc.stdin.close()
+        proc.wait(timeout=30)
     tools_list = [l for l in lines if l.get("id") == 2][0]["result"]["tools"]
     names = {t["name"] for t in tools_list}
     assert names == {"search_projects", "get_project", "check_submission",

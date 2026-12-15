@@ -10,6 +10,7 @@ from src.inspection.scoring import score_inspection
 from src.pipeline.process_issue import (
     OUTCOME_MAP,
     build_acceptance_comment,
+    build_corrections,
     build_denied_comment,
     build_duplicate_comment,
     build_inspection_comment,
@@ -243,6 +244,55 @@ def test_denied_comment_has_reasons_and_corrections():
     assert "30.00/100" in comment
     assert "Serve the site over valid HTTPS." in comment
     assert "`failed`" in comment
+
+
+def test_corrections_name_actual_shortfalls_not_generic_ones():
+    # The #51 shape: valid HTTPS, all security headers missing, a real
+    # rendered page with thin text, no docs/repo/contact. The fix list
+    # must not tell it to serve HTTPS or replace a placeholder page.
+    submission = {"name": "Thin Site", "website": "https://thin.example.dev",
+                  "description": "d", "category": ["Education"],
+                  "creator": "c"}
+    http = dict(_http_ok(), security_headers={},
+                missing_security_headers=[
+                    "content-security-policy", "strict-transport-security",
+                    "x-content-type-options", "x-frame-options",
+                    "referrer-policy"])
+    browser = dict(_browser_ok(), body_words=120)
+    docs = {"documentation": None, "errors": []}
+    score = score_inspection(http, browser, docs, submission)
+    corrections = build_corrections(submission, http, browser, docs, score)
+    joined = "\n".join(corrections)
+    assert "HTTPS is valid; add the missing security policies" in joined
+    assert "content-security-policy" in joined
+    assert "Serve the site over valid HTTPS" not in joined
+    assert "about 120 visible words" in joined
+    assert "placeholder" not in joined
+    assert "inspection found none" in joined
+    assert "documentation URL, repository URL, pricing, contact" in joined
+
+
+def test_corrections_still_call_out_real_https_and_placeholder():
+    submission = {"name": "Bad Site", "website": "http://bad.example.dev",
+                  "description": "d", "category": ["Education"],
+                  "creator": "c", "documentation": "https://docs.example.dev",
+                  "repository": "https://github.com/e/p", "pricing": "free",
+                  "contact": "team@example.dev"}
+    http = {"http_status": 200, "dns_ok": True, "https_ok": False,
+            "missing_security_headers": [], "errors": []}
+    browser = dict(_browser_ok(), placeholder=True, body_words=30,
+                   console_errors=["boom"], broken_links=["/gone"])
+    docs = {"documentation": {"word_count": 176,
+                              "source_url": "https://docs.example.dev"},
+            "errors": []}
+    score = score_inspection(http, browser, docs, submission)
+    joined = "\n".join(
+        build_corrections(submission, http, browser, docs, score))
+    assert "Serve the site over valid HTTPS" in joined
+    assert "empty/placeholder page" in joined
+    assert "176 words" in joined
+    assert "1 console error(s)" in joined
+    assert "1 broken link(s)" in joined
 
 
 def test_duplicate_comment_has_live_url():

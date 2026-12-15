@@ -403,6 +403,112 @@ def build_denied_comment(submission, score_result, reasons, corrections=None):
     return "\n".join(lines)
 
 
+def build_corrections(submission, http_result, browser_result,
+                      doc_result, score_result):
+    """Specific fixes for a denied submission, from what inspection saw.
+
+    Each item names the actual shortfall. A component below full credit
+    is not by itself a diagnosis: valid HTTPS with missing security
+    headers must not be told to "serve over HTTPS", and a real page
+    with thin visible text must not be called a placeholder.
+    """
+    submission = submission or {}
+    http_result = http_result or {}
+    browser_result = browser_result or {}
+    doc_result = doc_result or {}
+    components = (score_result or {}).get("components") or {}
+    corrections = []
+
+    if components.get("documentation", 0) < 1.0:
+        words = (doc_result.get("documentation") or {}).get("word_count", 0)
+        if words:
+            corrections.append(
+                f"Expand the public documentation — inspection found "
+                f"{words} words; at least 200 words of real docs earns "
+                f"full documentation credit.")
+        else:
+            corrections.append(
+                "Add public documentation (a docs page or a repository "
+                "README) of at least 200 words, and link it in the "
+                "submission — inspection found none.")
+
+    if components.get("security_https", 0) < 1.0:
+        if not http_result.get("https_ok"):
+            corrections.append(
+                "Serve the site over valid HTTPS — inspection could "
+                "not verify a valid TLS certificate.")
+        else:
+            meta = {str(m).strip().lower()
+                    for m in browser_result.get("meta_security") or []}
+            missing = [h for h in
+                       http_result.get("missing_security_headers") or []
+                       if str(h).strip().lower() not in meta]
+            if missing:
+                corrections.append(
+                    "HTTPS is valid; add the missing security policies "
+                    f"({', '.join(missing)}) as HTTP headers or meta-tag "
+                    "equivalents to earn the remaining security credit.")
+
+    if components.get("content_quality", 0) < 1.0:
+        if browser_result.get("bot_challenge"):
+            corrections.append(
+                "Content could not be fully verified through the "
+                "bot-check page shown to the inspector; make sure the "
+                "real page is reachable and carries substantive "
+                "visible content.")
+        elif (browser_result.get("placeholder")
+              or browser_result.get("empty_page")
+              or not browser_result.get("rendered")):
+            corrections.append(
+                "Replace the empty/placeholder page with the real site "
+                "— inspection found no usable rendered content.")
+        else:
+            words = browser_result.get("body_words")
+            seen = (f"inspection counted about {words} visible words"
+                    if words is not None else
+                    "inspection found little visible text")
+            corrections.append(
+                f"Add substantive visible content — {seen}. Real "
+                "explanation of what the project does (or a deeper "
+                "interactive surface) earns more content credit; "
+                "1,000+ visible words earns full credit.")
+
+    if components.get("functionality", 0) < 1.0 and \
+            not browser_result.get("bot_challenge"):
+        problems = []
+        errors = len(browser_result.get("console_errors") or [])
+        if errors:
+            problems.append(f"{errors} console error(s)")
+        if browser_result.get("rendered") and \
+                not browser_result.get("mobile_ok"):
+            problems.append("mobile viewport rendering")
+        broken_images = len(browser_result.get("broken_images") or [])
+        if broken_images:
+            problems.append(f"{broken_images} broken image(s)")
+        broken_links = len(browser_result.get("broken_links") or [])
+        if broken_links:
+            problems.append(f"{broken_links} broken link(s)")
+        if problems:
+            corrections.append(
+                "Fix the functionality problems inspection found: "
+                + ", ".join(problems) + ".")
+
+    if components.get("metadata_completeness", 0) < 1.0:
+        missing = [label for field, label in (
+            ("documentation", "documentation URL"),
+            ("repository", "repository URL"),
+            ("pricing", "pricing")) if not submission.get(field)]
+        if not (submission.get("contact")
+                or submission.get("contact_email")
+                or submission.get("agent_human_contact")):
+            missing.append("contact")
+        if missing:
+            corrections.append(
+                "Fill in the missing optional submission fields: "
+                + ", ".join(missing) + ".")
+    return corrections
+
+
 def owner_actions_section(kind="submission"):
     """'Close as' controls for the repo owner, shown on review issues.
 
@@ -952,18 +1058,9 @@ def run_pipeline(issue_number, issue_body, data_path, client,
     if not (browser_result or {}).get("rendered"):
         reasons.append("The website did not render usable content in a "
                        "headless browser (empty or placeholder page).")
-    corrections = []
-    if score_result["components"].get("documentation", 0) < 1.0:
-        corrections.append("Add or expand public documentation (README / "
-                           "docs page) — at least 200 words of real docs.")
-    if score_result["components"].get("security_https", 0) < 1.0:
-        corrections.append("Serve the site over valid HTTPS.")
-    if score_result["components"].get("content_quality", 0) < 1.0:
-        corrections.append("Make sure the site renders real content — no "
-                           "empty, placeholder or “coming soon” page.")
-    if score_result["components"].get("metadata_completeness", 0) < 1.0:
-        corrections.append("Fill in the optional submission fields "
-                           "(documentation, repository, pricing, contact).")
+    corrections = build_corrections(submission, http_result,
+                                    browser_result, doc_result,
+                                    score_result)
     client.comment_issue(
         issue_number,
         build_denied_comment(submission, score_result, reasons, corrections))
