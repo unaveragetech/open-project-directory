@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ project.name }} — Open Project Directory</title>
 <meta name="description" content="{{ project.description }}">
-<link rel="stylesheet" href="{{ base_path }}/static/css/main.css">
+<link rel="stylesheet" href="{{ base_path }}/static/css/main.css?v={{ asset_version }}">
 </head>
 <body>
 <header><p><a href="{{ base_path }}/">← Open Project Directory</a></p></header>
@@ -40,6 +40,6 @@
     <p><a href="https://github.com/unaveragetech/open-project-directory/issues/new?template=report-project.yml">Report this listing</a> · <a href="https://github.com/unaveragetech/open-project-directory/issues/new?template=adjust-listing.yml">Request an adjustment</a> · <a href="https://github.com/unaveragetech/open-project-directory/issues/new?template=claim-listing.yml">Claim this listing</a> · <a href="https://github.com/unaveragetech/open-project-directory/issues/new?template=remove-listing.yml">Request removal</a></p>
   </article>
 </main>
-<script src="{{ base_path }}/static/js/sponsored.js"></script>
+<script src="{{ base_path }}/static/js/sponsored.js?v={{ asset_version }}"></script>
 </body>
 </html>

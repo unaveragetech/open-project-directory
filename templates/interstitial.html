@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Continue to {{ project.name }} — Open Project Directory</title>
 <meta name="description" content="You are leaving the Open Project Directory to visit {{ project.name }}.">
-<link rel="stylesheet" href="{{ base_path }}/static/css/main.css">
+<link rel="stylesheet" href="{{ base_path }}/static/css/main.css?v={{ asset_version }}">
 </head>
 <body>
 <main class="interstitial">
@@ -23,7 +23,7 @@
   <p><a id="continue-btn" class="visit continue-btn" href="{{ project.website_url }}" aria-disabled="true">Continue to Project</a></p>
   <p><a href="{{ base_path }}/project/{{ project.slug }}/">← Back to project profile</a></p>
 </main>
-<script src="{{ base_path }}/static/js/interstitial.js"></script>
-<script src="{{ base_path }}/static/js/sponsored.js"></script>
+<script src="{{ base_path }}/static/js/interstitial.js?v={{ asset_version }}"></script>
+<script src="{{ base_path }}/static/js/sponsored.js?v={{ asset_version }}"></script>
 </body>
 </html>

@@ -13,6 +13,7 @@ Outputs:
   site/static/                     copied CSS/JS
 """
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -143,6 +144,22 @@ def enrich_for_directory(projects):
     return featured, chips, stats
 
 
+def asset_version():
+    """Content hash of static assets, for cache-busting ?v= on CSS/JS links.
+
+    Without this, browsers keep serving a stale cached stylesheet after a
+    redesign deploys (observed 2026-12-15: owner still saw the old dark
+    theme after the calm theme went live).
+    """
+    root = os.path.join(os.path.dirname(__file__), "..", "..", "static")
+    digest = hashlib.sha256()
+    for dirpath, _dirs, files in os.walk(root):
+        for name in sorted(files):
+            with open(os.path.join(dirpath, name), "rb") as fh:
+                digest.update(fh.read())
+    return digest.hexdigest()[:10]
+
+
 def generate_site(data_path=DEFAULT_DATA, out_dir=DEFAULT_OUT,
                   base_path=DEFAULT_BASE_PATH):
     projects = load_projects(data_path)
@@ -165,7 +182,7 @@ def generate_site(data_path=DEFAULT_DATA, out_dir=DEFAULT_OUT,
     index_html = env.get_template("directory.html").render(
         projects=projects, categories=categories, tags=tags,
         featured=featured, category_chips=category_chips, stats=stats,
-        base_path=base_path, adsterra_url=ADSTERRA_SMARTLINK_URL,
+        base_path=base_path, asset_version=asset_version(), adsterra_url=ADSTERRA_SMARTLINK_URL,
         expedited_tiers=expedited["tiers"],
         cashapp_url=expedited["cashapp_url"],
         contact_email=expedited["contact_email"],
@@ -177,7 +194,7 @@ def generate_site(data_path=DEFAULT_DATA, out_dir=DEFAULT_OUT,
     expedited_dir = os.path.join(out_dir, "expedited-review")
     os.makedirs(expedited_dir, exist_ok=True)
     expedited_html = env.get_template("expedited.html").render(
-        tiers=expedited["tiers"], base_path=base_path,
+        tiers=expedited["tiers"], base_path=base_path, asset_version=asset_version(),
         cashapp_url=expedited["cashapp_url"],
         contact_email=expedited["contact_email"])
     with open(os.path.join(expedited_dir, "index.html"), "w", encoding="utf-8") as fh:
@@ -222,7 +239,7 @@ def generate_site(data_path=DEFAULT_DATA, out_dir=DEFAULT_OUT,
     agents_dir = os.path.join(out_dir, "agents")
     os.makedirs(agents_dir, exist_ok=True)
     agents_html = env.get_template("agents.html").render(
-        projects=projects, base_path=base_path,
+        projects=projects, base_path=base_path, asset_version=asset_version(),
         base_url=site_url, catalog_url=f"{site_url}/catalog.json",
         contact_email=DIRECTORY_CONTACT_EMAIL)
     with open(os.path.join(agents_dir, "index.html"), "w", encoding="utf-8") as fh:
@@ -234,7 +251,7 @@ def generate_site(data_path=DEFAULT_DATA, out_dir=DEFAULT_OUT,
     rules_dir = os.path.join(out_dir, "rules")
     os.makedirs(rules_dir, exist_ok=True)
     rules_html = env.get_template("rules.html").render(
-        base_path=base_path, contact_email=DIRECTORY_CONTACT_EMAIL)
+        base_path=base_path, asset_version=asset_version(), contact_email=DIRECTORY_CONTACT_EMAIL)
     with open(os.path.join(rules_dir, "index.html"), "w", encoding="utf-8") as fh:
         fh.write(rules_html)
     counts["rules_pages"] = 1
@@ -244,7 +261,7 @@ def generate_site(data_path=DEFAULT_DATA, out_dir=DEFAULT_OUT,
         profile_dir = os.path.join(out_dir, "project", slug)
         os.makedirs(profile_dir, exist_ok=True)
         html = env.get_template("project.html").render(
-            project=project, base_path=base_path,
+            project=project, base_path=base_path, asset_version=asset_version(),
             adsterra_url=ADSTERRA_SMARTLINK_URL)
         with open(os.path.join(profile_dir, "index.html"), "w", encoding="utf-8") as fh:
             fh.write(html)
@@ -253,7 +270,7 @@ def generate_site(data_path=DEFAULT_DATA, out_dir=DEFAULT_OUT,
         go_dir = os.path.join(out_dir, "go", slug)
         os.makedirs(go_dir, exist_ok=True)
         html = env.get_template("interstitial.html").render(
-            project=project, base_path=base_path,
+            project=project, base_path=base_path, asset_version=asset_version(),
             adsterra_url=ADSTERRA_SMARTLINK_URL,
             countdown_seconds=5)
         with open(os.path.join(go_dir, "index.html"), "w", encoding="utf-8") as fh:
