@@ -28,7 +28,7 @@
   </div>
   <div class="category-chips" aria-label="Filter by category">
     <button type="button" class="cat-chip active" data-category="" aria-pressed="true">All</button>
-    {% for c in category_chips %}<button type="button" class="cat-chip" data-category="{{ c.name }}" style="--chip-hue: {{ c.hue }}" aria-pressed="false">{{ c.name }} <span class="chip-count">{{ c.count }}</span></button>{% endfor %}
+    {% for c in category_chips %}<button type="button" class="cat-chip" data-category="{{ c.name }}" aria-pressed="false">{{ c.name }} <span class="chip-count">{{ c.count }}</span></button>{% endfor %}
   </div>
   <dl class="hero-stats">
     <div><dt>{{ stats.project_count }}</dt><dd>verified projects</dd></div>
@@ -49,7 +49,7 @@
     <h2 class="section-title">⭐ Top-scored projects</h2>
     <div class="featured-row">
       {% for p in featured %}
-      <a class="featured-card" href="{{ base_path }}/project/{{ p.slug }}/" style="--hue: {{ p.hue }}; --hue2: {{ p.hue2 }}">
+      <a class="featured-card" href="{{ base_path }}/project/{{ p.slug }}/">
         <span class="featured-band"><span class="monogram" aria-hidden="true">{{ p.monogram }}</span>
         {% if p.quality_score is not none %}<span class="score-badge score-{{ p.score_band }}" title="Quality score">{{ p.quality_score }}</span>{% endif %}</span>
         <span class="featured-name">{{ p.name }}</span>
@@ -87,14 +87,14 @@
   </div>
   <ul id="project-list" class="project-list">
   {% for p in projects %}
-    <li class="project-card" data-name="{{ p.name | lower }}" data-score="{{ p.quality_score if p.quality_score is not none else -1 }}" data-verified="{{ p.last_verified }}" data-categories="{{ p.category | join('|') }}" data-tags="{{ p.tags | join(' ') }}" data-pricing="{{ p.pricing }}" data-open-source="{{ p.open_source | lower }}" style="--hue: {{ p.hue }}; --hue2: {{ p.hue2 }}">
-      <div class="card-band">
+    <li class="project-card" data-name="{{ p.name | lower }}" data-score="{{ p.quality_score if p.quality_score is not none else -1 }}" data-verified="{{ p.last_verified }}" data-categories="{{ p.category | join('|') }}" data-tags="{{ p.tags | join(' ') }}" data-pricing="{{ p.pricing }}" data-open-source="{{ p.open_source | lower }}">
+      <div class="card-head">
         <span class="monogram" aria-hidden="true">{{ p.monogram }}</span>
         {% if p.quality_score is not none %}<span class="score-badge score-{{ p.score_band }}" title="Quality score {{ p.quality_score }} of 100">{{ p.quality_score }}<span class="score-max">/100</span></span>{% endif %}
       </div>
       <div class="card-body">
         <h2><a href="{{ base_path }}/project/{{ p.slug }}/">{{ p.name }}</a></h2>
-        <p class="card-cats">{% for c in p.category %}<span class="cat-tag" style="--chip-hue: {{ p.category_hues[c] }}">{{ c }}</span>{% endfor %}</p>
+        <p class="card-cats">{% for c in p.category %}<span class="cat-tag">{{ c }}</span>{% endfor %}</p>
         <p class="card-desc">{{ p.description }}</p>
         <p class="meta"><span class="pricing-tag">{{ p.pricing_label }}</span>{% if p.open_source %}<span class="oss-tag">Open source</span>{% endif %}<span class="meta-creator">by {{ p.creator }}</span></p>
         <p class="meta meta-verified">Verified {{ p.last_verified }}</p>

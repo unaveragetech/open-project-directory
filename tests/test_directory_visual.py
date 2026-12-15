@@ -24,8 +24,12 @@ def test_home_has_search_chips_sort_and_featured(tmp_path):
     assert "Top-scored projects" in index
     assert 'class="score-badge' in index
     assert 'class="monogram"' in index
-    assert "--hue:" in index  # generated per-project identity, no hotlinks
-    assert "<img" not in index
+    assert "<img" not in index  # no hotlinked imagery
+    # Calm theme: no per-card hue bands or gradients on the home page.
+    assert "--hue" not in index
+    css = open(os.path.join(REPO_ROOT, "static", "css", "main.css")).read()
+    assert "gradient" not in css
+    assert "--bg: #f7f6f3" in css  # light neutral background
 
 
 def test_home_preserves_ad_slot_and_links(tmp_path):
@@ -50,4 +54,5 @@ def test_enrichment_is_deterministic_and_stats_real():
     assert scores == sorted(scores, reverse=True)
     assert all(c["count"] >= 5 for c in chips)
     again, _, _ = enrich_for_directory([dict(p) for p in projects])
-    assert [p["hue"] for p in featured] == [p["hue"] for p in again]
+    assert [p["monogram"] for p in featured] == [p["monogram"] for p in again]
+    assert all("hue" not in p for p in featured)

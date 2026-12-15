@@ -13,7 +13,6 @@ Outputs:
   site/static/                     copied CSS/JS
 """
 import argparse
-import hashlib
 import json
 import os
 import shutil
@@ -84,11 +83,6 @@ PRICING_LABELS = {
 }
 
 
-def _hue_for(text):
-    """Deterministic hue (0-359) for a project's generated visual identity."""
-    digest = hashlib.md5((text or "").encode("utf-8")).hexdigest()
-    return int(digest[:6], 16) % 360
-
 
 def _initials(name):
     words = [w for w in (name or "?").replace("-", " ").split() if w]
@@ -114,7 +108,7 @@ def _score_band(score):
 def enrich_for_directory(projects):
     """Add display-only fields used by the directory home page.
 
-    Mutates copies' keys only (hue/monogram/labels); catalog/profile
+    Mutates copies' keys only (monogram/labels); catalog/profile
     generation reads the original fields, so nothing downstream changes.
     Returns (featured, category_chips, stats).
     """
@@ -124,14 +118,10 @@ def enrich_for_directory(projects):
         c for p in projects for c in p.get("category", []))
     for p in projects:
         p.setdefault("tags", [])
-        cats = p.get("category", [])
-        p["hue"] = _hue_for(p.get("name", "") + "|" + (cats[0] if cats else ""))
-        p["hue2"] = (p["hue"] + 45) % 360
         p["monogram"] = _initials(p.get("name", ""))
         p["score_band"] = _score_band(p.get("quality_score"))
         p["pricing_label"] = PRICING_LABELS.get(
             p.get("pricing", ""), (p.get("pricing") or "").replace("-", " ").title())
-        p["category_hues"] = {c: _hue_for("category|" + c) for c in cats}
     scored = [p for p in projects if p.get("quality_score") is not None]
     featured = sorted(
         scored,
@@ -139,7 +129,7 @@ def enrich_for_directory(projects):
         reverse=True)[:6]
     # Chips only for categories with real weight; legacy fragments
     # (e.g. split words from old submissions) stay in the select only.
-    chips = [{"name": name, "count": count, "hue": _hue_for("category|" + name)}
+    chips = [{"name": name, "count": count}
              for name, count in category_counts.most_common() if count >= 5]
     stats = {
         "project_count": len(projects),
