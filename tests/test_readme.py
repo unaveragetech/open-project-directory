@@ -66,4 +66,6 @@ def test_generated_index_has_hero_and_footer_email(tmp_path):
     assert DIRECTORY_CONTACT_EMAIL in index
     assert SUBMIT_URL in index
     n = len(json.load(open(os.path.join(REPO_ROOT, "data", "projects.json")))["projects"])
-    assert f"{n} verified projects" in index
+    # Hero stat block: count in <dt>, label in <dd>.
+    assert f"<dt>{n}</dt>" in index
+    assert "verified projects" in index

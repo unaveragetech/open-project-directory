@@ -13,6 +13,7 @@ Outputs:
   site/static/                     copied CSS/JS
 """
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -74,6 +75,84 @@ def load_projects(data_path):
     return data["projects"]
 
 
+PRICING_LABELS = {
+    "free": "Free",
+    "open-source-free": "Free",
+    "freemium": "Freemium",
+    "paid": "Paid",
+    "subscription": "Subscription",
+}
+
+
+def _hue_for(text):
+    """Deterministic hue (0-359) for a project's generated visual identity."""
+    digest = hashlib.md5((text or "").encode("utf-8")).hexdigest()
+    return int(digest[:6], 16) % 360
+
+
+def _initials(name):
+    words = [w for w in (name or "?").replace("-", " ").split() if w]
+    if not words:
+        return "?"
+    if len(words) == 1:
+        return words[0][:2].upper()
+    return (words[0][0] + words[1][0]).upper()
+
+
+def _score_band(score):
+    if score is None:
+        return "unscored"
+    if score >= 95:
+        return "excellent"
+    if score >= 85:
+        return "strong"
+    if score >= 70:
+        return "review"
+    return "low"
+
+
+def enrich_for_directory(projects):
+    """Add display-only fields used by the directory home page.
+
+    Mutates copies' keys only (hue/monogram/labels); catalog/profile
+    generation reads the original fields, so nothing downstream changes.
+    Returns (featured, category_chips, stats).
+    """
+    from collections import Counter
+
+    category_counts = Counter(
+        c for p in projects for c in p.get("category", []))
+    for p in projects:
+        p.setdefault("tags", [])
+        cats = p.get("category", [])
+        p["hue"] = _hue_for(p.get("name", "") + "|" + (cats[0] if cats else ""))
+        p["hue2"] = (p["hue"] + 45) % 360
+        p["monogram"] = _initials(p.get("name", ""))
+        p["score_band"] = _score_band(p.get("quality_score"))
+        p["pricing_label"] = PRICING_LABELS.get(
+            p.get("pricing", ""), (p.get("pricing") or "").replace("-", " ").title())
+        p["category_hues"] = {c: _hue_for("category|" + c) for c in cats}
+    scored = [p for p in projects if p.get("quality_score") is not None]
+    featured = sorted(
+        scored,
+        key=lambda p: (p["quality_score"], p.get("last_verified", "")),
+        reverse=True)[:6]
+    # Chips only for categories with real weight; legacy fragments
+    # (e.g. split words from old submissions) stay in the select only.
+    chips = [{"name": name, "count": count, "hue": _hue_for("category|" + name)}
+             for name, count in category_counts.most_common() if count >= 5]
+    stats = {
+        "project_count": len(projects),
+        "category_count": len(category_counts),
+        "avg_score": round(sum(p["quality_score"] for p in scored) / len(scored))
+        if scored else None,
+        "free_count": sum(1 for p in projects
+                          if p.get("pricing") in ("free", "open-source-free")),
+        "oss_count": sum(1 for p in projects if p.get("open_source")),
+    }
+    return featured, chips, stats
+
+
 def generate_site(data_path=DEFAULT_DATA, out_dir=DEFAULT_OUT,
                   base_path=DEFAULT_BASE_PATH):
     projects = load_projects(data_path)
@@ -92,10 +171,10 @@ def generate_site(data_path=DEFAULT_DATA, out_dir=DEFAULT_OUT,
     expedited = load_expedited_review()
     categories = sorted({c for p in projects for c in p.get("category", [])})
     tags = sorted({t for p in projects for t in p.get("tags", [])})
-    for p in projects:
-        p.setdefault("tags", [])
+    featured, category_chips, stats = enrich_for_directory(projects)
     index_html = env.get_template("directory.html").render(
         projects=projects, categories=categories, tags=tags,
+        featured=featured, category_chips=category_chips, stats=stats,
         base_path=base_path, adsterra_url=ADSTERRA_SMARTLINK_URL,
         expedited_tiers=expedited["tiers"],
         cashapp_url=expedited["cashapp_url"],

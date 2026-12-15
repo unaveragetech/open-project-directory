@@ -7,34 +7,77 @@
 <meta name="description" content="A community-driven directory of verified internet services and projects. Search by name, description, category or tag.">
 <link rel="stylesheet" href="{{ base_path }}/static/css/main.css">
 </head>
-<body>
+<body class="directory-page">
+<header class="topbar">
+  <a class="brand" href="{{ base_path }}/"><span class="brand-mark" aria-hidden="true">◆</span> Open Project Directory</a>
+  <nav class="topnav" aria-label="Directory">
+    <a href="{{ base_path }}/rules/">📋 Rules</a>
+    <a href="{{ base_path }}/agents/">🤖 For Agents</a>
+    <a href="{{ base_path }}/expedited-review/">⚡ Expedited Review</a>
+    <a href="https://github.com/unaveragetech/open-project-directory">GitHub</a>
+    <a class="btn btn-primary btn-small" href="https://github.com/unaveragetech/open-project-directory/issues/new?template=submit-project.yml">➕ Submit a project</a>
+  </nav>
+</header>
 <header class="hero">
   <p class="hero-eyebrow">🌐 Open Project Directory</p>
   <h1>Find verified internet projects</h1>
-  <p class="hero-tagline">Every listing is inspected, scored and checked before it goes live — search by name, description, category or tag.</p>
-  <p class="hero-stats">{{ projects | length }} verified projects · inspected automatically · free to browse</p>
+  <p class="hero-tagline">Every listing is inspected, scored and checked before it goes live — no placeholder pages, no dead links, no guessing.</p>
+  <div class="hero-search">
+    <span class="hero-search-icon" aria-hidden="true">🔍</span>
+    <input id="search" type="search" placeholder="Search {{ stats.project_count }} projects by name, description, category or tag…" aria-label="Search projects">
+  </div>
+  <div class="category-chips" aria-label="Filter by category">
+    <button type="button" class="cat-chip active" data-category="" aria-pressed="true">All</button>
+    {% for c in category_chips %}<button type="button" class="cat-chip" data-category="{{ c.name }}" style="--chip-hue: {{ c.hue }}" aria-pressed="false">{{ c.name }} <span class="chip-count">{{ c.count }}</span></button>{% endfor %}
+  </div>
+  <dl class="hero-stats">
+    <div><dt>{{ stats.project_count }}</dt><dd>verified projects</dd></div>
+    <div><dt>{{ stats.category_count }}</dt><dd>categories</dd></div>
+    {% if stats.avg_score %}<div><dt>{{ stats.avg_score }}/100</dt><dd>average quality score</dd></div>{% endif %}
+    <div><dt>{{ stats.free_count }}</dt><dd>free to use</dd></div>
+    <div><dt>{{ stats.oss_count }}</dt><dd>open source</dd></div>
+  </dl>
   <p class="hero-actions">
-    <a class="btn btn-primary" href="#project-list">🔍 Browse projects</a>
+    <a class="btn btn-primary" href="#project-list">Browse projects</a>
     <a class="btn" href="https://github.com/unaveragetech/open-project-directory/issues/new?template=submit-project.yml">➕ Submit a project</a>
   </p>
-  <nav><a href="{{ base_path }}/expedited-review/">⚡ Expedited Review — speed up your listing</a> · <a href="{{ base_path }}/agents/">🤖 For Agents — search the directory over raw HTTPS</a> · <a href="{{ base_path }}/rules/">📋 Submission Rules &amp; Quality Criteria</a></nav>
+  <nav class="hero-nav"><a href="{{ base_path }}/expedited-review/">⚡ Expedited Review — speed up your listing</a> · <a href="{{ base_path }}/agents/">🤖 For Agents — search the directory over raw HTTPS</a> · <a href="{{ base_path }}/rules/">📋 Submission Rules &amp; Quality Criteria</a></nav>
 </header>
 <main>
-  <div class="controls">
-    <input id="search" type="search" placeholder="Search projects by name, description, category or tag…" aria-label="Search projects">
+  {% if featured %}
+  <section id="featured" class="featured" aria-label="Top-scored projects">
+    <h2 class="section-title">⭐ Top-scored projects</h2>
+    <div class="featured-row">
+      {% for p in featured %}
+      <a class="featured-card" href="{{ base_path }}/project/{{ p.slug }}/" style="--hue: {{ p.hue }}; --hue2: {{ p.hue2 }}">
+        <span class="featured-band"><span class="monogram" aria-hidden="true">{{ p.monogram }}</span>
+        {% if p.quality_score is not none %}<span class="score-badge score-{{ p.score_band }}" title="Quality score">{{ p.quality_score }}</span>{% endif %}</span>
+        <span class="featured-name">{{ p.name }}</span>
+        <span class="featured-meta">{{ p.category | join(', ') }} · {{ p.pricing_label }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  <div class="controls" role="group" aria-label="Filter and sort projects">
     <select id="category-filter" aria-label="Filter by category">
       <option value="">All categories</option>
       {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
     </select>
-    <label><input type="checkbox" id="free-only"> Free only</label>
-    <label><input type="checkbox" id="oss-only"> Open source only</label>
+    <select id="sort" aria-label="Sort projects">
+      <option value="score">Sort: Top scored</option>
+      <option value="name">Sort: Name A–Z</option>
+      <option value="newest">Sort: Recently verified</option>
+    </select>
+    <label class="toggle"><input type="checkbox" id="free-only"> Free only</label>
+    <label class="toggle"><input type="checkbox" id="oss-only"> Open source only</label>
+    <button type="button" id="clear-filters" class="clear-filters">Clear all filters</button>
   </div>
   <div class="tag-filter" aria-label="Filter by tag">
     <p class="tag-filter-label">Search by tag:</p>
     <div id="tag-chips" class="tag-chips">
       {% for t in tags %}<button type="button" class="tag-chip" data-tag="{{ t }}" aria-pressed="false">{{ t }}</button>{% endfor %}
     </div>
-    <p><button type="button" id="clear-filters" class="clear-filters">Clear all filters</button></p>
   </div>
   <p id="result-count" class="result-count" aria-live="polite">Showing {{ projects | length }} of {{ projects | length }} projects</p>
   <div class="ad-slot" data-placement="directory-top" data-ad-network="adsterra">
@@ -44,12 +87,20 @@
   </div>
   <ul id="project-list" class="project-list">
   {% for p in projects %}
-    <li class="project-card" data-categories="{{ p.category | join(' ') }}" data-tags="{{ p.tags | join(' ') }}" data-pricing="{{ p.pricing }}" data-open-source="{{ p.open_source | lower }}">
-      <h2><a href="{{ base_path }}/project/{{ p.slug }}/">{{ p.name }}</a></h2>
-      <p>{{ p.description }}</p>
-      <p class="meta">{{ p.category | join(', ') }} · {{ p.pricing }} · {% if p.open_source %}Open source{% else %}Closed source{% endif %} · Verified {{ p.last_verified }}</p>
-      <p class="tags">{% for t in p.tags %}<a class="tag-chip tag-link" href="{{ base_path }}/?tag={{ t }}">{{ t }}</a>{% endfor %}</p>
-      <p><a class="visit" href="{{ base_path }}/go/{{ p.slug }}/">Visit Project</a></p>
+    <li class="project-card" data-name="{{ p.name | lower }}" data-score="{{ p.quality_score if p.quality_score is not none else -1 }}" data-verified="{{ p.last_verified }}" data-categories="{{ p.category | join('|') }}" data-tags="{{ p.tags | join(' ') }}" data-pricing="{{ p.pricing }}" data-open-source="{{ p.open_source | lower }}" style="--hue: {{ p.hue }}; --hue2: {{ p.hue2 }}">
+      <div class="card-band">
+        <span class="monogram" aria-hidden="true">{{ p.monogram }}</span>
+        {% if p.quality_score is not none %}<span class="score-badge score-{{ p.score_band }}" title="Quality score {{ p.quality_score }} of 100">{{ p.quality_score }}<span class="score-max">/100</span></span>{% endif %}
+      </div>
+      <div class="card-body">
+        <h2><a href="{{ base_path }}/project/{{ p.slug }}/">{{ p.name }}</a></h2>
+        <p class="card-cats">{% for c in p.category %}<span class="cat-tag" style="--chip-hue: {{ p.category_hues[c] }}">{{ c }}</span>{% endfor %}</p>
+        <p class="card-desc">{{ p.description }}</p>
+        <p class="meta"><span class="pricing-tag">{{ p.pricing_label }}</span>{% if p.open_source %}<span class="oss-tag">Open source</span>{% endif %}<span class="meta-creator">by {{ p.creator }}</span></p>
+        <p class="meta meta-verified">Verified {{ p.last_verified }}</p>
+        <p class="tags">{% for t in p.tags %}<a class="tag-chip tag-link" href="{{ base_path }}/?tag={{ t }}">{{ t }}</a>{% endfor %}</p>
+        <p class="card-actions"><a class="visit" href="{{ base_path }}/go/{{ p.slug }}/">Visit Project →</a> <a class="details-link" href="{{ base_path }}/project/{{ p.slug }}/">Details</a></p>
+      </div>
     </li>
   {% endfor %}
   </ul>
