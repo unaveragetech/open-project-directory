@@ -1498,6 +1498,36 @@
         "developer-tools",
         "open-source"
       ]
+    },
+    {
+      "name": "Moltskin Browser",
+      "slug": "moltskin-browser",
+      "website_url": "https://github.com/yushui2022/Moltskin-Browser",
+      "documentation_url": "https://github.com/yushui2022/Moltskin-Browser/blob/main/docs/API.md",
+      "repository_url": "https://github.com/yushui2022/Moltskin-Browser",
+      "creator": "Orlando Liu (yushui2022)",
+      "description": "A desktop Chromium browser for web development and QA. Keep test users signed in to separate persistent profiles, inspect pages side by side, and automate a workflow with Playwright, the CLI or a coding agent using the local MCP server. Desktop releases are available for Windows, macOS and Linux.",
+      "category": [
+        "Developer Tools"
+      ],
+      "pricing": "open-source-free",
+      "open_source": true,
+      "platforms": [
+        "web"
+      ],
+      "features": [],
+      "status": "Operational",
+      "https_verified": true,
+      "quality_score": 100,
+      "last_verified": "2026-12-15",
+      "source_urls": [
+        "https://github.com/yushui2022/Moltskin-Browser",
+        "https://github.com/yushui2022/Moltskin-Browser/blob/main/docs/API.md"
+      ],
+      "tags": [
+        "developer-tools",
+        "open-source"
+      ]
     }
   ]
 }
