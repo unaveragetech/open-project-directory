@@ -1,0 +1,124 @@
+name: Owner actions
+# "Close as" controls for manual-review submissions and operations
+# issues (report / adjustment / removal / claim). GitHub has no custom
+# issue buttons, so the owner uses comment commands (/approve, /reject,
+# /rerun, /close) or the approve / reject sidebar labels.
+# Only the repo owner / members / collaborators can trigger an action;
+# anyone else's command gets a polite refusal and changes nothing
+# (enforced in src/pipeline/owner_actions.py, not just here).
+# When an action changes data/projects.json (approve a submission,
+# remove / adjust / claim a listing, /rerun into auto-approve), this
+# workflow commits the catalog, builds + deploys the site, then runs
+# the finalize phase to post the outcome comment and close the issue —
+# same two-phase pattern as submission.yml, so profile links are never
+# posted before they are live.
+on:
+  issue_comment:
+    types: [created]
+  issues:
+    types: [labeled]
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+# Serialized with the submission pipeline: both can commit catalog
+# changes, and concurrent stale-checkout pushes get rejected.
+concurrency:
+  group: "submission-pipeline"
+  cancel-in-progress: false
+jobs:
+  owner-action:
+    # Cheap pre-filter; the handler re-checks command + authorization.
+    if: >-
+      (github.event_name == 'issues' &&
+        (github.event.label.name == 'approve' ||
+         github.event.label.name == 'reject')) ||
+      (github.event_name == 'issue_comment' &&
+        (startsWith(github.event.comment.body, '/approve') ||
+         startsWith(github.event.comment.body, '/reject') ||
+         startsWith(github.event.comment.body, '/rerun') ||
+         startsWith(github.event.comment.body, '/close') ||
+         contains(github.event.comment.body, '
+        /approve') ||
+         contains(github.event.comment.body, '
+        /reject') ||
+         contains(github.event.comment.body, '
+        /rerun') ||
+         contains(github.event.comment.body, '
+        /close')))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Handle owner action
+        id: action
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python -m src.pipeline.owner_actions --phase process
+          # owner_actions writes outcome=, catalog_changed= and
+          # issue_number= to $GITHUB_OUTPUT itself.
+      - name: Commit catalog change
+        if: steps.action.outputs.catalog_changed == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/projects.json
+          git commit -m "Owner action on issue #${{ steps.action.outputs.issue_number }}"
+          git pull --rebase origin main
+          git push
+      - name: Build static site
+        if: steps.action.outputs.catalog_changed == 'true'
+        run: |
+          python -m src.publishing.generator --data data/projects.json --out site
+          python -c "from src.publishing.deployer import validate_site_output; ok, errs = validate_site_output('site'); print(errs); raise SystemExit(0 if ok else 1)"
+      - uses: actions/configure-pages@v5
+        if: steps.action.outputs.catalog_changed == 'true'
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.action.outputs.catalog_changed == 'true'
+        with:
+          path: site
+      - name: Wait for Pages artifact
+        if: steps.action.outputs.catalog_changed == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Same eventual-consistency buffer as submission.yml.
+          python3 - <<'PY'
+          import json, os, time, urllib.request
+          token = os.environ["GITHUB_TOKEN"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          run_id = os.environ["GITHUB_RUN_ID"]
+          url = f"https://api.github.com/repos/{repo}/actions/runs/{run_id}/artifacts"
+          for attempt in range(24):
+              req = urllib.request.Request(url, headers={
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json"})
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  names = [a["name"] for a in json.load(resp).get("artifacts", [])]
+              if "github-pages" in names:
+                  print("github-pages artifact visible after", attempt * 5, "s")
+                  time.sleep(30)
+                  break
+              time.sleep(5)
+          else:
+              raise SystemExit("github-pages artifact never appeared")
+          PY
+      - name: Deploy to GitHub Pages
+        id: deployment
+        if: steps.action.outputs.catalog_changed == 'true'
+        uses: actions/deploy-pages@v4
+      - name: Post outcome comment and close issue
+        if: steps.action.outputs.catalog_changed == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python -m src.pipeline.owner_actions --phase finalize \
+            --issue-number "${{ steps.action.outputs.issue_number }}"

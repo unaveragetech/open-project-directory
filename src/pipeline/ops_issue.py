@@ -30,8 +30,8 @@ import sys
 from ..submission.parser import parse_issue_body
 from ..submission.validator import honesty_declared, is_agent_submission
 from .process_issue import (
-    CONTACT_EMAIL, DIRECTORY_URL, GitHubClient, load_catalog, profile_url,
-    run_inspection,
+    CONTACT_EMAIL, DIRECTORY_URL, GitHubClient, load_catalog,
+    owner_actions_section, profile_url, run_inspection,
 )
 
 RULES_URL = DIRECTORY_URL + "rules/"
@@ -197,7 +197,8 @@ def _handle_report(issue_number, data, catalog, client, inspect_fn):
         f"and the findings are posted below. The listing is **not** "
         f"auto-removed — the owner reviews the evidence and decides. "
         f"Typical decision time: within 7 days."
-        + _agent_note(data) + _footer("report")))
+        + _agent_note(data) + _footer("report")
+        + owner_actions_section("report")))
     submission = {
         "name": listing.get("name"),
         "website": listing.get("website_url"),
@@ -274,7 +275,8 @@ def _handle_adjustment(issue_number, data, catalog, client):
         f"Nothing is applied automatically. The owner verifies "
         f"ownership, then applies approved changes and confirms here. "
         f"Typical decision time: within 7 days."
-        + _agent_note(data) + _footer("adjustment"))
+        + _agent_note(data) + _footer("adjustment")
+        + owner_actions_section("adjustment"))
     client.comment_issue(issue_number, body)
     return {"outcome": "needs_review", "type": "adjustment",
             "slug": listing["slug"], "changes": len(diffs)}
@@ -303,7 +305,8 @@ def _handle_removal(issue_number, data, catalog, client):
         + f", then removes the listing or explains why it stays. "
         f"Typical decision time: within 7 days; legal requests are "
         f"prioritised. The listing stays live until that decision."
-        + _agent_note(data) + _footer("removal")))
+        + _agent_note(data) + _footer("removal")
+        + owner_actions_section("removal")))
     return {"outcome": "needs_review", "type": "removal",
             "slug": listing["slug"], "proof_supplied": bool(proof)}
 
@@ -329,7 +332,8 @@ def _handle_claim(issue_number, data, catalog, client):
             f"account/email already associated with the listing. Add it "
             f"in a comment here — the owner reviews claims manually and "
             f"nothing changes until proof checks out."
-            + _agent_note(data) + _footer("claim")))
+            + _agent_note(data) + _footer("claim")
+        + owner_actions_section("claim")))
         return {"outcome": "proof_requested", "type": "claim",
                 "slug": listing["slug"]}
     client.comment_issue(issue_number, (
@@ -339,7 +343,8 @@ def _handle_claim(issue_number, data, catalog, client):
         f"review. If it checks out, the listing's creator/contact "
         f"details are updated to you and confirmed here. Typical "
         f"decision time: within 7 days."
-        + _agent_note(data) + _footer("claim")))
+        + _agent_note(data) + _footer("claim")
+        + owner_actions_section("claim")))
     return {"outcome": "needs_review", "type": "claim",
             "slug": listing["slug"]}
 

@@ -216,6 +216,30 @@
     <li>Anything with a hard fail, whatever the score.</li>
   </ul>
 
+  <h2 id="manual-review">👀 Manual review and owner decisions</h2>
+  <p>Submissions scoring <strong>70–84</strong> stay open with the
+  <code>needs-review</code> label until the owner decides. Reports,
+  adjustments, removals and claims wait the same way. The decision is
+  made on the issue itself, in the open:</p>
+  <ul>
+    <li><code>/approve</code> (or the <code>approve</code> label) —
+    close as acceptable/actioned: a submission is added to the
+    directory and labelled <code>published</code>; a removal deletes
+    the listing; a claim updates the creator/contact; an adjustment
+    applies the requested field changes; a report is marked actioned
+    (<code>/approve remove</code> also removes the listing).</li>
+    <li><code>/reject [reason]</code> (or the <code>reject</code>
+    label) — close as rejected/declined, with the reason on the
+    record.</li>
+    <li><code>/rerun</code> — submissions only: re-run inspection and
+    scoring on the current submission and apply the new band.</li>
+    <li><code>/close [reason]</code> — close without action.</li>
+  </ul>
+  <p>Only the repo owner and collaborators can use these controls —
+  commands from anyone else are refused automatically and change
+  nothing. Approving something already listed never creates a
+  duplicate entry.</p>
+
   <h2 id="reports">🚩 Reporting a listing</h2>
   <p>Use the
   <a href="https://github.com/unaveragetech/open-project-directory/issues/new?template=report-project.yml">Report a listing template</a>

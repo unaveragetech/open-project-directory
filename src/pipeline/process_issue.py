@@ -403,6 +403,50 @@ def build_denied_comment(submission, score_result, reasons, corrections=None):
     return "\n".join(lines)
 
 
+def owner_actions_section(kind="submission"):
+    """'Close as' controls for the repo owner, shown on review issues.
+
+    GitHub has no custom issue buttons, so the controls are comment
+    commands plus the ``approve`` / ``reject`` sidebar labels. Only the
+    repo owner / members / collaborators can trigger them — anyone
+    else's command is refused and does nothing.
+    """
+    lines = [
+        "",
+        "### 🛠️ Owner actions (repo owner / collaborators only)",
+        "",
+        "Close this out with a comment command, or add the matching "
+        "label in the sidebar:",
+        "",
+    ]
+    if kind == "submission":
+        lines += [
+            "- `/approve` (or label `approve`) — close as acceptable: "
+            "add the project to the directory, label `published`, "
+            "close this issue.",
+            "- `/reject [reason]` (or label `reject`) — close as "
+            "rejected, with the reason on the record.",
+            "- `/rerun` — re-run inspection and scoring on the current "
+            "submission and apply the new band outcome.",
+        ]
+    else:
+        lines += [
+            "- `/approve` (or label `approve`) — close as actioned: "
+            "apply the requested change (removal / claim / adjustment "
+            "/ report outcome), then close this issue. For a report, "
+            "`/approve remove` also removes the listing.",
+            "- `/reject [reason]` (or label `reject`) — close as "
+            "declined, with the reason on the record.",
+        ]
+    lines += [
+        "- `/close [reason]` — close without action.",
+        "",
+        "Commands from anyone else are refused automatically. How "
+        f"manual review works: {RULES_URL}#manual-review",
+    ]
+    return "\n".join(lines)
+
+
 def build_manual_review_comment(submission, score_result):
     return "\n".join([
         "## 👀 Manual review needed",
@@ -417,6 +461,7 @@ def build_manual_review_comment(submission, score_result):
         "right now. How scoring and the decision bands work: "
         f"[Submission Rules & Quality Criteria]({RULES_URL}#scoring).",
         f"Questions? Email {CONTACT_EMAIL}.",
+        owner_actions_section("submission"),
     ])
 
 
@@ -658,6 +703,31 @@ class GitHubClient:
         return self._request("PATCH", f"/issues/{number}",
                              {"state": "closed"})
 
+    def list_comments(self, number):
+        return self._request(
+            "GET", f"/issues/{number}/comments?per_page=100")
+
+    def create_label(self, name, color="0e8a16", description=""):
+        """Create a label; an existing label (422) is not an error."""
+        try:
+            return self._request("POST", "/labels", {
+                "name": name, "color": color, "description": description})
+        except urllib.error.HTTPError as exc:
+            if exc.code == 422:
+                return {}
+            raise
+
+    def get_collaborator_permission(self, login):
+        """'admin' / 'write' / 'read' / 'none' for a user on this repo."""
+        try:
+            result = self._request(
+                "GET", f"/collaborators/{login}/permission")
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                return "none"
+            raise
+        return result.get("permission") or "none"
+
     def has_starred(self, login):
         """True if ``login`` is in this repo's stargazers (paginated)."""
         login = (login or "").lower()
@@ -737,7 +807,7 @@ def parse_and_normalize(issue_body):
 
 
 def run_pipeline(issue_number, issue_body, data_path, client,
-                 inspect_fn=None, today=None):
+                 inspect_fn=None, today=None, announce=True):
     """Run the full lifecycle for one issue. Returns an outcome dict.
 
     ``client`` needs get_issue / comment_issue / add_labels /
@@ -798,13 +868,15 @@ def run_pipeline(issue_number, issue_body, data_path, client,
     # Pricing default is decided when the project is built; for the
     # acceptance comment, note it only if the submitter left it blank.
     pricing_defaulted = not (submission.get("pricing") or "").strip()
-    client.comment_issue(
-        issue_number,
-        build_acceptance_comment(submission, pricing_defaulted,
-                                 star_unverified=star is None))
+    if announce:
+        client.comment_issue(
+            issue_number,
+            build_acceptance_comment(submission, pricing_defaulted,
+                                     star_unverified=star is None))
     client.add_labels(issue_number, ["queued"])
     client.add_labels(issue_number, ["inspecting"])
-    client.comment_issue(issue_number, build_pending_comment(submission))
+    if announce:
+        client.comment_issue(issue_number, build_pending_comment(submission))
 
     http_result, browser_result, doc_result, score_result = inspect_fn(submission)
     client.comment_issue(
