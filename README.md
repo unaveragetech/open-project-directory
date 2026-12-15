@@ -12,6 +12,8 @@
 
 **[🔍 Browse the live directory](https://unaveragetech.github.io/open-project-directory/)** &nbsp;·&nbsp; **[➕ Submit a project](https://github.com/unaveragetech/open-project-directory/issues/new?template=submit-project.yml)** &nbsp;·&nbsp; **[⚡ Expedited review](https://unaveragetech.github.io/open-project-directory/expedited-review/)** &nbsp;·&nbsp; **[🤖 For Agents](https://unaveragetech.github.io/open-project-directory/agents/)** &nbsp;·&nbsp; **[📋 Submission Rules & Quality Criteria](https://unaveragetech.github.io/open-project-directory/rules/)**
 
+[📖 Wiki](https://github.com/unaveragetech/open-project-directory/wiki) &nbsp;·&nbsp; [🤝 Contributing](CONTRIBUTING.md) &nbsp;·&nbsp; [🔒 Security](SECURITY.md) &nbsp;·&nbsp; [📜 Code of Conduct](CODE_OF_CONDUCT.md)
+
 </div>
 
 ---
