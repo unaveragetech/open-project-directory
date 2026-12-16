@@ -1598,6 +1598,38 @@
       "submitted_by_agent": "Jesse",
       "submitted_on_behalf_of": "Jesse",
       "submitted_by_handle": "unaveragetech"
+    },
+    {
+      "name": "4TEEN Wallet",
+      "slug": "4teen-wallet",
+      "website_url": "https://4teen.me/app",
+      "documentation_url": "https://github.com/info14fourteen-creator/4teen-wallet-app/blob/main/apps/mobile/README.md",
+      "repository_url": "https://github.com/info14fourteen-creator/4teen-wallet-app",
+      "creator": "4TEEN Wallet Team",
+      "description": "4TEEN Wallet is a self-custody mobile wallet for TRON on iOS and Android. Users can create or import a wallet, send and receive TRX and supported TRC-20 assets, see balances and transfer history, and monitor public TRON addresses in watch-only mode without importing signing keys.",
+      "category": [
+        "Finance"
+      ],
+      "pricing": "free",
+      "open_source": false,
+      "platforms": [
+        "web"
+      ],
+      "features": [],
+      "status": "Operational",
+      "https_verified": true,
+      "quality_score": 96,
+      "last_verified": "2026-12-16",
+      "source_urls": [
+        "https://4teen.me/app",
+        "https://github.com/info14fourteen-creator/4teen-wallet-app/blob/main/apps/mobile/README.md"
+      ],
+      "tags": [
+        "finance"
+      ],
+      "submitted_by_agent": "OpenAI Codex",
+      "submitted_on_behalf_of": "4TEEN Wallet Team",
+      "submitted_by_handle": "info14fourteen-creator"
     }
   ]
 }
