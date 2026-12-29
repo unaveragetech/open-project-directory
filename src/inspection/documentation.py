@@ -5,6 +5,9 @@ given) and extracts headings and feature-like lines, each tied to its
 source URL. Nothing is invented: extraction only returns text actually
 present on the fetched pages.
 """
+import re
+from urllib.parse import urlparse
+
 import httpx
 from bs4 import BeautifulSoup
 
@@ -29,6 +32,30 @@ def extract_from_html(html, source_url):
     }
 
 
+_GITHUB_FILE_RE = re.compile(
+    r"^/([^/]+)/([^/]+)/(?:blob|raw)/([^/]+)/(.+)$")
+
+
+def raw_fetch_url(url):
+    """Return the URL to actually fetch for a documentation link.
+
+    GitHub ``blob`` pages are HTML viewers that answer bots with 503,
+    so a submission linking its docs that way scored zero documentation
+    credit even when the docs exist. Fetch the raw file instead:
+    ``github.com/<owner>/<repo>/blob/<ref>/<path>`` becomes
+    ``raw.githubusercontent.com/<owner>/<repo>/<ref>/<path>``.
+    Anything else is returned unchanged.
+    """
+    parsed = urlparse(url or "")
+    if parsed.netloc.lower() not in ("github.com", "www.github.com"):
+        return url
+    match = _GITHUB_FILE_RE.match(parsed.path)
+    if not match:
+        return url
+    owner, repo, ref, path = match.groups()
+    return f"https://raw.githubusercontent.com/{owner}/{repo}/{ref}/{path}"
+
+
 def fetch_documentation(doc_url, repo_url=None):
     """Return extracted docs info; every item carries its source URL."""
     results = {"documentation": None, "readme": None, "errors": []}
@@ -39,10 +66,16 @@ def fetch_documentation(doc_url, repo_url=None):
         if not safe:
             results["errors"].append(f"{key}: SSRF guard: {reason}")
             continue
+        fetch_url = raw_fetch_url(url)
+        if fetch_url != url:
+            safe, reason = check_url_safe(fetch_url)
+            if not safe:
+                results["errors"].append(f"{key}: SSRF guard: {reason}")
+                continue
         try:
             with httpx.Client(timeout=TIMEOUT, follow_redirects=True,
                               headers={"User-Agent": USER_AGENT}) as client:
-                response = client.get(url)
+                response = client.get(fetch_url)
                 if response.status_code != 200:
                     results["errors"].append(f"{key}: HTTP {response.status_code}")
                     continue
