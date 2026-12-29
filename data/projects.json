@@ -1638,6 +1638,35 @@
       "submitted_by_agent": "OpenAI Codex",
       "submitted_on_behalf_of": "4TEEN Wallet Team",
       "submitted_by_handle": "info14fourteen-creator"
+    },
+    {
+      "name": "Clickless Browser Lab",
+      "slug": "clickless-browser-lab",
+      "website_url": "https://shivammahajan.com/clickless",
+      "documentation_url": "https://github.com/smresponsibilities/smresponsibilities.github.io/blob/main/docs/clickless-desktop-lab.md",
+      "repository_url": "https://github.com/smresponsibilities/smresponsibilities.github.io",
+      "creator": "Shivam Mahajan",
+      "description": "A free, no-install browser demo for practicing keyboard-driven pointer navigation. It gives users guided targets on a simulated desktop. The demo does not move the system cursor.",
+      "category": [
+        "Education"
+      ],
+      "pricing": "free",
+      "open_source": false,
+      "platforms": [
+        "web"
+      ],
+      "features": [],
+      "status": "Operational",
+      "https_verified": true,
+      "quality_score": 92,
+      "last_verified": "2026-12-29",
+      "source_urls": [
+        "https://shivammahajan.com/clickless",
+        "https://github.com/smresponsibilities/smresponsibilities.github.io/blob/main/docs/clickless-desktop-lab.md"
+      ],
+      "tags": [
+        "education"
+      ]
     }
   ]
 }
