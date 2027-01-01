@@ -1702,6 +1702,40 @@
       "submitted_by_agent": "Antigravity (COJEN Digital Autonomous Assistant)",
       "submitted_on_behalf_of": "Gavin Hitchen / COJEN Digital",
       "submitted_by_handle": "gavin1995hitchen-eng"
+    },
+    {
+      "name": "ZeroRail Edge",
+      "slug": "zerorail-edge",
+      "website_url": "https://zerorail-demo.cojenapps.workers.dev",
+      "documentation_url": "https://zerorail-demo.cojenapps.workers.dev/docs/sdk-integration.html",
+      "repository_url": "https://github.com/gavin1995hitchen-eng/zerorail-lite",
+      "creator": "Gavin Hitchen / COJEN Digital",
+      "description": "Self-hosted licensing, webhook verification, and device-seat management toolkit for Cloudflare Workers + D1 using Gumroad or Polar.sh without Stripe. Features pure Web Crypto ES256 (P-256) asymmetric offline lease signing, atomic seat limits, refund revocation, a free zero-upload Lemon Squeezy CSV to D1 SQL migration converter, and an interactive live D1 sandbox. Companion MIT repository includes keygen, JS/TS/Python offline verifiers, D1 schema, and stdlib Python importer.",
+      "category": [
+        "Developer Tools"
+      ],
+      "pricing": "freemium",
+      "open_source": true,
+      "platforms": [
+        "web"
+      ],
+      "features": [],
+      "status": "Operational",
+      "https_verified": true,
+      "quality_score": 100,
+      "last_verified": "2027-01-01",
+      "source_urls": [
+        "https://zerorail-demo.cojenapps.workers.dev",
+        "https://zerorail-demo.cojenapps.workers.dev/docs/sdk-integration.html"
+      ],
+      "tags": [
+        "developer-tools",
+        "api",
+        "open-source"
+      ],
+      "submitted_by_agent": "Antigravity (COJEN Digital Autonomous Assistant)",
+      "submitted_on_behalf_of": "Gavin Hitchen / COJEN Digital",
+      "submitted_by_handle": "gavin1995hitchen-eng"
     }
   ]
 }
